@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criptografía I sin miedo · CRI201</title>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<div id="deck">
+
+<!-- =================================================== INICIO -->
+<section class="slide cover" data-tema="Inicio" data-title="Portada">
+  <div class="big">🔐🧒</div>
+  <h1>Criptografía I <span class="ye">sin miedo</span></h1>
+  <p style="font-size:clamp(17px,1.6vw,26px)" class="mut">Todo el curso CRI201 explicado como para un niño de 8 años… y hecho para <b class="gr">aprobar mañana</b> 💪</p>
+  <div>
+    <span class="chip">📚 5 temas</span><span class="chip">🕹️ 30 ejercicios que se mueven</span><span class="chip">📝 3 exámenes resueltos paso a paso</span><span class="chip">🐍 Código Python listo</span>
+  </div>
+  <div class="ctl" style="margin-top:2vh">
+    <button class="b gr" data-go="s-mapa">▶ Empezar desde cero</button>
+    <button class="b or" data-go="s-receta">🚨 Ir directo a “cómo resolver el examen”</button>
+  </div>
+  <p class="mut sm" style="margin-top:2vh">Usa <span class="kbd">→</span> <span class="kbd">←</span> para avanzar · <span class="kbd">M</span> para el índice · cada cuadro con botones es un ejercicio: ¡tócalo!</p>
+</section>
+
+<section class="slide" id="s-mapa" data-tema="Inicio" data-title="Mapa y plan para hoy">
+  <h2><span class="tg">MAPA</span> ¿Qué vamos a aprender y en qué orden?</h2>
+  <div class="grid g3">
+    <div class="card" style="border-top:5px solid var(--t1)"><div class="ttl">🧱 Tema 1 · Fundamentos</div><p>Qué es cifrar, para qué sirve, simétrico vs asimétrico, bytes, hexadecimal, Base64 y el <b>XOR</b>.</p><button class="b" data-go="s-t1">Ir</button></div>
+    <div class="card" style="border-top:5px solid var(--t2)"><div class="ttl">🏛️ Tema 2 · Criptografía clásica</div><p>César, afín, Vigenère, Playfair, transposición (simple y <b>doble</b>) y cómo se rompen con frecuencias.</p><button class="b" data-go="s-t2">Ir</button></div>
+    <div class="card" style="border-top:5px solid var(--t3)"><div class="ttl">🔢 Tema 3 · Teoría de números</div><p>Módulo, MCD, Euclides, <b>inverso</b>, congruencias, <b>TCR</b>, φ, Euler, Fermat, <b>RSA</b>, primos.</p><button class="b" data-go="s-t3">Ir</button></div>
+    <div class="card" style="border-top:5px solid var(--t4)"><div class="ttl">🧊 Tema 4 · Cifrado simétrico</div><p>DES, 3DES, AES por dentro, relleno PKCS#7, modos ECB/CBC/CTR, IV.</p><button class="b" data-go="s-t4">Ir</button></div>
+    <div class="card" style="border-top:5px solid var(--t5)"><div class="ttl">🧬 Tema 5 · Hash, MAC y aleatorios</div><p>Huella digital (SHA-256), HMAC, contraseñas → claves, Fernet, números al azar.</p><button class="b" data-go="s-t5">Ir</button></div>
+    <div class="card exam"><div class="ttl">📝 Examen</div><p>Recetas, los <b>3 exámenes resueltos</b>, plantillas de Python y práctica infinita.</p><button class="b or" data-go="s-receta">Ir</button></div>
+  </div>
+  <div class="card why"><div class="ttl">🚦 Plan para estudiar esta noche (lo que más puntos da)</div>
+    <p>Revisé tus 3 exámenes: el <b>Primer Parcial</b> fue de Temas 1–2 (transposición doble, XOR, suma mod 256), el <b>Segundo Parcial</b> y el <b>Final</b> fueron <b>todo Tema 3</b> (inverso, Euler, sistemas de congruencias, RSA). Entonces:</p>
+    <ol><li><b class="rd">Rojo (sí o sí):</b> inverso modular a mano · sistema de congruencias + TCR · RSA (φ, e válido, d, descifrar) · potencias con Euler.</li>
+    <li><b class="or">Naranja:</b> XOR de 1 byte y suma mod 256 con Python · doble transposición · Base64/hex.</li>
+    <li><b class="gr">Verde (teoría para explicar):</b> sustitución vs transposición, simétrico vs asimétrico, AES, modos, hash.</li></ol>
+  </div>
+</section>
+
+<!-- =================================================== TEMA 1 -->
+<section class="slide T1" id="s-t1" data-tema="Tema 1 · Fundamentos" data-title="¿Qué es la criptografía?">
+  <h2><span class="tg">TEMA 1</span> ¿Qué es la criptografía? 🤫</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Imagina…</div>
+        <p>Quieres pasarle una notita a tu mejor amigo en clase, pero la profe o un compañero chismoso podrían leerla. Entonces ustedes dos inventan un <b>código secreto</b>: cambian cada letra por la siguiente del abecedario. Si alguien la lee, solo ve letras raras. ¡Eso es <b>criptografía</b>!</p>
+        <p>La palabra viene del griego: <b>kryptós</b> = escondido + <b>gráphein</b> = escribir → <b>“escritura escondida”</b>.</p>
+      </div>
+      <div class="card why"><div class="ttl">🤔 ¿Para qué sirve hoy?</div>
+        <p>Cada vez que mandas un WhatsApp, entras al banco, pagas con tarjeta o te conectas al WiFi, hay criptografía cuidándote. Sin ella, cualquiera en la misma red podría leer tus contraseñas.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">📖 Palabras que vas a escuchar (traducidas)</div>
+        <table>
+          <tr><td>📝 <b>Texto plano</b> (mensaje, M o P)</td><td>La notita normal, que todos entienden.</td></tr>
+          <tr><td>🔒 <b>Cifrar</b> (encriptar)</td><td>Convertir la notita al código secreto.</td></tr>
+          <tr><td>👾 <b>Texto cifrado</b> (criptograma, C)</td><td>La notita ya convertida: parece basura.</td></tr>
+          <tr><td>🔑 <b>Clave</b> (K)</td><td>El secreto que solo ustedes saben (“correr 1 letra”).</td></tr>
+          <tr><td>🔓 <b>Descifrar</b></td><td>Volver de basura a notita, usando la clave.</td></tr>
+          <tr><td>📜 <b>Algoritmo</b></td><td>La receta: los pasos para cifrar.</td></tr>
+          <tr><td>🕵️ <b>Criptoanálisis</b></td><td>El espía que intenta romper el código SIN la clave.</td></tr>
+        </table>
+      </div>
+      <div class="card alt"><div class="ttl">🗝️ Principio de Kerckhoffs (1883)</div>
+        <p>“La receta puede ser <b>pública</b>; lo único secreto debe ser la <b>clave</b>”. Igual que un candado de la ferretería: todos saben cómo funciona, pero sin TU llave no se abre. <b>¿Por qué así?</b> Porque una receta se termina filtrando, y si toda la seguridad está en esconderla, te quedas sin nada. Una clave se cambia fácil.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Historia en 10 momentos">
+  <h2><span class="tg">TEMA 1</span> La historia en 10 momentos 🏺➡️💻</h2>
+  <div data-w="timeline"></div>
+  <div class="row">
+    <div class="col card kid"><div class="ttl">🧠 La gran idea de la historia</div><p>Cada vez que alguien inventó un código “irrompible”, otro encontró cómo romperlo: César → Al-Kindi (frecuencias) · Vigenère → Kasiski · Enigma → computadoras · DES → fuerza bruta. Por eso hoy se usan claves enormes y algoritmos que todo el mundo revisa.</p></div>
+    <div class="col card exam"><div class="ttl">📝 Para el examen</div><p>Recuerda: <b>escítala = transposición</b>, <b>César = sustitución</b>, <b>Al-Kindi = análisis de frecuencias</b>, <b>Kasiski rompe Vigenère</b>, <b>1976 Diffie-Hellman</b>, <b>1977 DES y RSA</b>, <b>2001 AES</b>.</p></div>
+  </div>
+</section>
+
+<section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Los 4 superpoderes">
+  <h2><span class="tg">TEMA 1</span> Los 4 superpoderes de la criptografía 🦸</h2>
+  <div class="grid g4">
+    <div class="card"><div class="big">🙈</div><div class="ttl">Confidencialidad</div><p>Solo quien debe, puede <b>leer</b>.</p><p class="mut sm">Ej.: tu chat no lo lee el del WiFi.<br>Herramienta: <b>cifrado</b> (AES, RSA).</p></div>
+    <div class="card"><div class="big">🧩</div><div class="ttl">Integridad</div><p>Nadie <b>cambió</b> el mensaje en el camino.</p><p class="mut sm">Ej.: nadie cambió “pagar 10” por “pagar 1000”.<br>Herramienta: <b>hash / HMAC</b>.</p></div>
+    <div class="card"><div class="big">🪪</div><div class="ttl">Autenticidad</div><p>Sé <b>quién</b> lo mandó.</p><p class="mut sm">Ej.: el correo sí viene del banco.<br>Herramienta: <b>HMAC</b> o <b>firma digital</b>.</p></div>
+    <div class="card"><div class="big">✍️</div><div class="ttl">No repudio</div><p>El que lo mandó <b>no puede negarlo</b>.</p><p class="mut sm">Ej.: firmaste el contrato, hay prueba.<br>Herramienta: solo <b>firma digital</b> (asimétrica).</p></div>
+  </div>
+  <div class="row">
+    <div class="col card why"><div class="ttl">🤔 ¿Por qué cifrar NO alcanza?</div><p>Cifrar es meter la carta en una caja con candado: nadie la <b>lee</b>… pero un ladrón podría <b>abollar</b> la caja (cambiar bits del cifrado) y tú no te enterarías. Por eso además se le pone un “sello” (HMAC). Lo verás en el Tema 5.</p></div>
+    <div class="col quiz card"><div class="ttl">❓ Mini-pregunta</div><p>Con HMAC (clave compartida entre 2) ¿tengo no repudio?</p>
+      <button class="op" data-why="Los DOS conocen la misma clave, así que cualquiera de los dos pudo crear el sello. No hay prueba de quién fue.">Sí, porque solo quien tiene la clave crea el sello</button>
+      <button class="op" data-ok data-why="Exacto: como la clave la tienen ambos, cualquiera pudo hacerlo. Para no repudio hace falta firma digital con clave PRIVADA.">No, porque la clave la tienen los dos</button></div>
+  </div>
+</section>
+
+<section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Simétrico vs asimétrico">
+  <h2><span class="tg">TEMA 1</span> Simétrico 🔑🔑 vs Asimétrico 🔓🔑</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🔑🔑 Simétrico = una llave copiada</div><p>Tú y tu amigo tienen <b>copias de la MISMA llave</b>. Con ella se cierra y con ella se abre. <b>Problema:</b> ¿cómo le das la copia sin que nadie la vea en el camino? Y si son muchos amigos, ¡necesitas una llave distinta para cada pareja!</p><p class="formula">C = E(K, P) &nbsp; P = D(K, C)</p><p class="mut sm">Ejemplos: DES (viejo), 3DES (retirándose), <b>AES</b> (el bueno). Rápido, gasta poca CPU → se usa en VPN y para datos grandes.</p></div>
+      <div class="card kid"><div class="ttl">🔓🔑 Asimétrico = candado abierto que regalas</div><p>Tú repartes <b>candados abiertos</b> (clave <b>pública</b>) a todo el mundo, pero la <b>llave</b> (clave <b>privada</b>) la tienes solo tú. Cualquiera puede cerrar una caja con tu candado; solo tú la abres. ¡No hay que pasar ninguna llave secreta!</p><p class="mut sm">Ejemplos: RSA, Diffie-Hellman, DSA, ElGamal, curvas elípticas. Es lento → se usa para cosas chicas: firmas e intercambio de claves.</p></div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">🕹️ ¿Cuántas llaves hacen falta? (n(n−1)/2)</div><div data-w="nkeys"></div></div>
+      <div class="card why"><div class="ttl">🤔 ¿Y por qué no usar solo uno?</div><p>En la vida real se usan <b>los dos juntos</b> (“híbrido”, así funciona HTTPS/TLS): el asimétrico manda una clave AES en secreto, y después todo el chat va con AES porque es rapidísimo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Pública/privada: confidencialidad y autenticación">
+  <h2><span class="tg">TEMA 1</span> ¿Con qué llave cierro? Depende de lo que quiero 🎯</h2>
+  <div class="row">
+    <div class="col card kid"><div class="ttl">🙈 Quiero que SOLO Bob lo lea → CONFIDENCIALIDAD</div>
+      <ol><li>Alice pide la clave <b>pública de Bob</b>.</li><li>Alice cifra con la <b>pública de Bob</b>.</li><li>Manda el mensaje.</li><li>Bob descifra con su <b>privada</b>. Solo él la tiene → solo él lo lee.</li></ol>
+      <p class="formula">Pública cifra + Privada descifra = Confidencialidad</p></div>
+    <div class="col card kid"><div class="ttl">🪪 Quiero probar que FUI YO → AUTENTICACIÓN</div>
+      <ol><li>Alice cifra (firma) con su <b>privada</b>.</li><li>Cualquiera lo abre con la <b>pública de Alice</b>.</li><li>Si abre bien, tuvo que cerrarlo la privada de Alice → <b>fue Alice</b>.</li></ol>
+      <p class="formula">Privada cifra + Pública verifica = Autenticación</p></div>
+  </div>
+  <div class="row">
+    <div class="col card"><div class="ttl">📏 Tamaños de clave (dato de examen)</div><table><tr><th></th><th>Simétrico</th><th>Asimétrico</th></tr><tr><td>Rango</td><td>112 – 256 bits</td><td>512 – 4096 bits</td></tr><tr><td>Seguro</td><td><b>≥ 128 bits</b></td><td><b>≥ 2048 bits</b> (≤1024 insuficiente)</td></tr></table></div>
+    <div class="col card"><div class="ttl">🌐 Protocolos que usan asimétrico</div><p><b>IKE</b> (VPN con IPsec) · <b>SSL/TLS</b> (el candadito de las páginas https) · <b>SSH</b> (entrar a un servidor a distancia).</p><p class="mut sm">Si la clave privada se roba → hay que generar un par nuevo.</p></div>
+  </div>
+</section>
+
+<section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Bloques, flujo y algoritmos">
+  <h2><span class="tg">TEMA 1</span> Por bloques 🧱 o por flujo 🌊 · ¿cuál usar?</h2>
+  <div class="row">
+    <div class="col card kid"><div class="ttl">🧱 Cifrado por bloques</div><p>Corta el mensaje en <b>pedazos del mismo tamaño</b> (64 o 128 bits) y cifra cada pedazo. Como cortar una pizza en porciones iguales. Si el último pedazo queda chico, se <b>rellena</b> (padding).</p><p class="mut sm">DES (bloque 64 bits), AES (bloque 128 bits).</p></div>
+    <div class="col card kid"><div class="ttl">🌊 Cifrado de flujo</div><p>Cifra <b>bit a bit o byte a byte</b>, como una manguera de agua: sin esperar a juntar un bloque. Suele ser más rápido.</p><p class="mut sm">RC4 (roto), SEAL, ChaCha20.</p></div>
+  </div>
+  <div class="card"><table>
+    <tr><th>Algoritmo</th><th>Tipo</th><th>Clave</th><th>¿Usar?</th></tr>
+    <tr><td>DES</td><td>bloque 64</td><td>56 bits</td><td class="rd">✘ obsoleto (se rompe en ~20 horas)</td></tr>
+    <tr><td>3DES</td><td>bloque 64</td><td>112/168</td><td class="or">⚠ evitar, retiro previsto 2023</td></tr>
+    <tr><td><b>AES</b></td><td>bloque 128</td><td>128/192/256</td><td class="gr">✔ recomendado</td></tr>
+    <tr><td>SEAL</td><td>flujo</td><td>160</td><td>alternativa rápida</td></tr>
+    <tr><td>RC4</td><td>flujo</td><td>variable</td><td class="rd">✘ vulnerable, no usar</td></tr>
+  </table></div>
+</section>
+
+<section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Bytes, ASCII, hex y Base64">
+  <h2><span class="tg">TEMA 1</span> Los disfraces de los datos 🎭: ASCII, hex y Base64</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Un mismo dato, muchos disfraces</div>
+      <p>La computadora solo entiende <b>números</b>. Cada letra tiene su número (tabla <b>ASCII</b>): <code>'c' = 99</code>, <code>'A' = 65</code>. Un <b>byte</b> = 8 bits = un número de 0 a 255.</p>
+      <ul><li><b>Decimal:</b> 99 → como lo escribimos nosotros.</li>
+      <li><b>Hexadecimal:</b> 63 → usa 0-9 y a-f; cada byte son <b>2 caracteres</b>.</li>
+      <li><b>Base64:</b> “Y3J5…” → usa A-Z a-z 0-9 + / y termina a veces en <b>=</b>. Sirve para mandar bytes por correo, URL o JSON.</li></ul></div>
+      <div class="card warn"><div class="ttl">⚠️ ¡Base64 y hex NO son cifrado!</div><p>No tienen clave: cualquiera los convierte de vuelta. Son solo <b>disfraces</b>. El profe los usa para <b>esconder los datos</b> de los ejercicios: casi siempre el paso 1 es decodificar.</p></div>
+      <pre class="py"><span class="c"># Las herramientas de clase</span>
+ord(<span class="s">'c'</span>)                 <span class="c"># 99   letra → número</span>
+chr(<span class="n">99</span>)                  <span class="c"># 'c'  número → letra</span>
+bytes.fromhex(<span class="s">"6372"</span>)    <span class="c"># b'cr' hex → bytes</span>
+b<span class="s">"cr"</span>.hex()             <span class="c"># '6372' bytes → hex</span>
+<span class="k">import</span> base64
+base64.b64decode(<span class="s">"Y3I="</span>)  <span class="c"># b'cr' Base64 → bytes</span>
+base64.b64encode(b<span class="s">"cr"</span>)  <span class="c"># b'Y3I='</span>
+b<span class="s">"cr"</span>.decode()          <span class="c"># 'cr' bytes → texto</span></pre>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">🕹️ Conversor: escribe algo y mira sus disfraces</div><div data-w="conv"></div></div>
+      <div class="card exam"><div class="ttl">📝 Truco del examen</div><p>Si decodificas Base64 y te salen <b>solo 0-9 y a-f</b>, ¡todavía es hexadecimal! Falta otra capa → <code>bytes.fromhex()</code>. Las capas se quitan <b>al revés</b> de como se pusieron (como quitarse la ropa: primero la chompa, después la polera).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="XOR: la operación mágica">
+  <h2><span class="tg">TEMA 1</span> XOR ⊕: la operación mágica que se deshace sola 🪄</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 La regla es una sola pregunta: “¿son distintos?”</div>
+        <table class="tgrid"><tr><th>A</th><th>K</th><th>A⊕K</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td class="hl">1</td></tr><tr><td>1</td><td>0</td><td class="hl">1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table>
+        <p>Iguales → 0. Distintos → 1. Es como un interruptor: si la clave tiene 1, <b>da vuelta</b> el bit; si tiene 0, lo deja igual. Y si lo das vuelta dos veces… ¡vuelve a como estaba!</p></div>
+      <div class="card"><div class="ttl">📐 Las 4 propiedades (las piden por nombre)</div>
+        <ul><li><b>Conmutativa:</b> A⊕B = B⊕A</li><li><b>Asociativa:</b> (A⊕B)⊕C = A⊕(B⊕C)</li><li><b>Identidad:</b> A⊕0 = A</li><li><b>Autoinverso:</b> A⊕A = 0</li></ul>
+        <p>Por eso: <b>(M⊕K)⊕K = M⊕(K⊕K) = M⊕0 = M</b>. ¡El mismo XOR cifra y descifra!</p></div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">🕹️ Juega: la letra 'c' (99) con la clave 90</div><div data-w="xorbits"></div></div>
+      <div class="card alt"><div class="ttl">🤔 ¿Por qué XOR y no AND u OR?</div><p>Con <b>AND</b>: 0 AND 0 = 0 y 1 AND 0 = 0 → si la clave es 0, no sabes si el original era 0 o 1: <b>se pierde información</b>, no se puede deshacer. Con OR pasa lo mismo con los 1. XOR es el único que <b>siempre</b> se puede deshacer, y además si la clave es al azar, el resultado parece totalmente al azar.</p></div>
+      <div class="card exam"><div class="ttl">📝 Ejemplo Tarea 2 (cadena de 4 claves)</div><p>Te dan K1, K1⊕K2, K2⊕K3, K3⊕K4 y BANDERA⊕K4. Haz XOR de las 4 primeras: K1⊕(K1⊕K2)⊕(K2⊕K3)⊕(K3⊕K4) = <b>K4</b> (todo lo repetido se borra por autoinverso). Luego (BANDERA⊕K4)⊕K4 = BANDERA.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Romper XOR de 1 byte (1er Parcial ej.3)">
+  <h2><span class="tg">TEMA 1</span> Romper un XOR de 1 byte 🔨 <span class="pill or">1er Parcial · Pregunta 3</span></h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 ¿Por qué se rompe tan fácil?</div><p>Un byte tiene 8 bits → solo hay 2⁸ = <b>256 claves posibles</b> (0 a 255). Es como un candado de bicicleta con solo 256 combinaciones: ¡pruebas todas en menos de un segundo! A esto se le llama <b>fuerza bruta</b>.</p>
+      <p>¿Y cómo sé cuál es la buena? Porque <b>ya sé cómo empieza</b> el mensaje: todas las banderas son <code>crypto{…}</code>. Eso se llama <b>texto plano conocido</b>.</p></div>
+      <div class="card exam"><div class="ttl">📝 El enunciado</div><p>“Una bandera fue cifrada con XOR con un único byte. El cifrado está en <b>hexadecimal</b> y esa cadena hex se codificó <b>otra vez en Base64</b>”: <code class="sm">MzkyODIzMmEyZTM1MjEz…MzUyNw==</code></p>
+      <div class="steps">
+        <div class="st"><b>Quitar Base64:</b> <code>base64.b64decode(cadena).decode()</code> → “3928232a2e35…” (¡solo 0-9 a-f = es hex!)</div>
+        <div class="st"><b>Quitar hex:</b> <code>bytes.fromhex(...)</code> → los bytes cifrados.</div>
+        <div class="st"><b>Probar k de 0 a 255:</b> <code>chr(b ^ k)</code> a cada byte.</div>
+        <div class="st"><b>Filtro:</b> me quedo con el que <code>startswith("crypto{")</code> y <code>endswith("}")</code>.</div>
+        <div class="st"><b>Resultado:</b> k = <b>90</b> (0x5a) → <b class="ye">crypto{combinando_capas_de_cifrado}</b></div>
+      </div></div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">🕹️ Pruébalo (ya tiene los datos del examen)</div><div data-w="brute" data-pre='{"op":"xor","fmt":"b64hex","data":"MzkyODIzMmEyZTM1MjEzOTM1MzczODMzMzQzYjM0M2UzNTA1MzkzYjJhM2IyOTA1M2UzZjA1MzkzMzNjMjgzYjNlMzUyNw=="}'></div></div>
+      <pre class="py"><span class="k">import</span> base64
+cadena = <span class="s">"MzkyODIzMmEyZTM1MjEzOTM1MzczODMzMzQzYjM0M2UzNTA1MzkzYjJhM2IyOTA1M2UzZjA1MzkzMzNjMjgzYjNlMzUyNw=="</span>
+hexa = base64.b64decode(cadena).decode()   <span class="c"># capa 1: Base64 -> texto hex</span>
+cifrado = bytes.fromhex(hexa)              <span class="c"># capa 2: hex -> bytes</span>
+<span class="k">for</span> clave <span class="k">in</span> range(<span class="n">256</span>):                   <span class="c"># fuerza bruta: 256 claves</span>
+    texto = <span class="s">""</span>
+    <span class="k">for</span> b <span class="k">in</span> cifrado:
+        texto += chr(b ^ clave)
+    <span class="k">if</span> texto.startswith(<span class="s">"crypto{"</span>) <span class="k">and</span> texto.endswith(<span class="s">"}"</span>):
+        print(<span class="s">"Clave:"</span>, clave, <span class="s">"Bandera:"</span>, texto)</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Suma mod 256 (1er Parcial ej.4) y clave repetida">
+  <h2><span class="tg">TEMA 1</span> Suma módulo 256 ➕ <span class="pill or">1er Parcial · Pregunta 4</span></h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 ¿Qué es “sumar módulo 256”?</div><p>Un byte es como un <b>cuentakilómetros de 0 a 255</b>: si estás en 250 y sumas 10, no llegas a 260, das la vuelta y quedas en <b>4</b> (260 − 256). Eso es <b>mod 256</b>.</p>
+      <p><b>Cifrar:</b> C = (M + k) mod 256 &nbsp;→&nbsp; <b>Descifrar:</b> M = (C − k) mod 256</p>
+      <p><b>¿Por qué restar y no hacer XOR?</b> Porque lo contrario de sumar es <b>restar</b>. El XOR se deshace con XOR; la suma se deshace con resta. (La bandera misma te lo dice: <i>suma_no_es_xor</i> 😉)</p></div>
+      <div class="card exam"><div class="ttl">📝 Enunciado y solución</div><p>Hex: <code class="sm">88979e959994a0989a9286849394848a98849d9497a2</code></p>
+      <div class="steps"><div class="st"><code>bytes.fromhex(...)</code> → bytes</div><div class="st">Para k = 0…255: <code>chr((b - k) % 256)</code></div><div class="st">Filtro <code>crypto{</code> … <code>}</code> → k = <b>37</b> (0x25)</div><div class="st">Bandera: <b class="ye">crypto{suma_no_es_xor}</b></div></div></div>
+      <pre class="py">cifrado = bytes.fromhex(<span class="s">"88979e959994a0989a9286849394848a98849d9497a2"</span>)
+<span class="k">for</span> clave <span class="k">in</span> range(<span class="n">256</span>):
+    texto = <span class="s">""</span>
+    <span class="k">for</span> b <span class="k">in</span> cifrado:
+        texto += chr((b - clave) % <span class="n">256</span>)     <span class="c"># deshacer la suma = restar</span>
+    <span class="k">if</span> texto.startswith(<span class="s">"crypto{"</span>) <span class="k">and</span> texto.endswith(<span class="s">"}"</span>):
+        print(clave, texto)</pre>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">🕹️ Pruébalo</div><div data-w="brute" data-pre='{"op":"add","fmt":"hex","data":"88979e959994a0989a9286849394848a98849d9497a2"}'></div></div>
+      <div class="card alt"><div class="ttl">🔁 Si la clave es una PALABRA que se repite (Tarea 2 ej.10)</div><p>Ya no son 256 intentos, pero usas el truco del texto conocido: como C = P ⊕ K, entonces <b>K = C ⊕ P</b>. Haces XOR de los primeros 7 bytes del cifrado con <code>crypto{</code> → te salen los 7 primeros bytes de la clave. Miras cuándo se repiten → ese es el largo de la clave.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== TEMA 2 -->
+<section class="slide T2" id="s-t2" data-tema="Tema 2 · Criptografía clásica" data-title="Sustitución vs transposición">
+  <h2><span class="tg">TEMA 2</span> Las 2 únicas jugadas: sustitución 🔁 y transposición 🔀</h2>
+  <div class="row">
+    <div class="col card kid"><div class="ttl">🔁 Sustitución: cambiar el disfraz</div><p>Imagina una fila de niños. En la <b>sustitución</b> cada niño se pone un disfraz (cada letra se cambia por OTRA letra, número o símbolo) pero <b>nadie se mueve de su lugar</b>.</p><p class="formula">HOLA → KROD (César +3)</p><p class="mut sm">Ejemplos: César, Atbash, afín, Vigenère, Playfair. <b>Monoalfabética</b> = cada letra siempre igual (César). <b>Polialfabética</b> = la misma letra cambia según la posición (Vigenère).</p></div>
+    <div class="col card kid"><div class="ttl">🔀 Transposición: cambiar de lugar</div><p>En la <b>transposición</b> los niños <b>no se disfrazan</b>, solo <b>se cambian de lugar</b> en la fila. Las letras son las mismas, en otro orden (un anagrama).</p><p class="formula">HOLA → LAHO</p><p class="mut sm">Ejemplos: escítala espartana, transposición por columnas, doble transposición.</p></div>
+  </div>
+  <div class="card exam"><div class="ttl">📝 1er Parcial · Pregunta 1 — respuesta modelo</div>
+    <div class="steps">
+      <div class="st"><b>a)</b> El cifrado por <b>sustitución</b> reemplaza cada símbolo del mensaje por otro (letra, número o símbolo) según una regla fija que es la clave; <b>conserva la posición</b> y cambia la identidad. El cifrado por <b>transposición</b> no cambia los símbolos, <b>solo altera su posición</b> según una regla (la clave); conserva la identidad y cambia el orden.</div>
+      <div class="st"><b>b)</b> Sustitución: <b>César</b> (CRIPTO → FULSWR con k=3), afín, Vigenère. Transposición: <b>escítala</b>, transposición columnar con clave PYTHON, doble transposición.</div>
+      <div class="st"><b>c)</b> En la transposición las letras son las mismas, así que las <b>frecuencias del idioma se conservan</b> (E y A siguen siendo las más comunes): el <b>índice de frecuencias (IF) sale ALTO</b> (cerca de 12) y el índice de coincidencia ≈ 0,0775 como en español normal. En la sustitución el IF sale bajo porque las letras frecuentes cambiaron de nombre.</div>
+    </div></div>
+  <div class="card alt"><div class="ttl">🤓 ¿Y los cifrados modernos?</div><p>AES hace <b>las dos cosas</b> muchas veces seguidas (rondas): SubBytes es sustitución y ShiftRows es transposición. ¡Lo clásico sigue vivo por dentro!</p></div>
+</section>
+
+<section class="slide T2" data-tema="Tema 2 · Criptografía clásica" data-title="César">
+  <h2><span class="tg">TEMA 2</span> Cifrado César: correr las letras 🏃</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Cómo funciona</div><p>Pones el abecedario y debajo el mismo abecedario corrido k lugares. Cada letra se cambia por la de abajo. Le das números a las letras (A=0, B=1, …) y así se puede hacer con una cuenta:</p>
+      <p class="formula">C = (M + k) mod n &nbsp;&nbsp; M = (C − k) mod n</p><p>n = 26 (sin Ñ) o 27 (con Ñ). El <b>mod</b> es para dar la vuelta: después de Z viene A.</p></div>
+      <div class="card warn"><div class="ttl">💥 ¿Por qué es débil?</div><p>Solo hay <b>26 claves útiles</b> (k=0 no cambia nada). Pruebas todas y lees cuál tiene sentido: “no hace falta criptoanálisis, basta con contar”. Además es <b>monoalfabético</b>: la E siempre se cambia por la misma letra → se rompe con frecuencias.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Mueve la k</div><div data-w="cesar"></div></div>
+  </div>
+</section>
+
+<section class="slide T2" data-tema="Tema 2 · Criptografía clásica" data-title="Cifrado afín">
+  <h2><span class="tg">TEMA 2</span> Cifrado afín: estirar ✖️ y correr ➕</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Cómo funciona</div><p class="formula">C = (a·M + b) mod n</p><p><b>b</b> corre las letras (como César). <b>a</b> “estira”: avanzar una letra en el mensaje es saltar <b>a</b> letras en el cifrado. Si a = 1 → es César. Si b = 0 → “decimación”.</p>
+      <p class="formula">M = a⁻¹·(C − b) mod n</p><p>Para descifrar hay que “dividir entre a”… pero en módulo <b>no hay división</b>: se multiplica por el <b>inverso</b> a⁻¹ (Tema 3). Ej.: con n=27 y a=5, a⁻¹ = 11 porque 5·11 = 55 = 2·27 + <b>1</b>.</p></div>
+      <div class="card why"><div class="ttl">🤔 ¿Por qué “a” debe ser coprimo con n?</div><p>Pon <b>a = 3</b> con n = 27 en el juego: ¡varias letras caen en la misma (rojas)! Si A y otra letra se cifran igual, al descifrar <b>no sabes cuál era</b>. Solo si mcd(a, n) = 1 existe a⁻¹ y cada letra tiene su pareja única. Con 27 = 3³, a no puede ser múltiplo de 3 → <b>φ(27) = 18</b> valores de a válidos.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Prueba a = 5, después a = 3</div><div data-w="afin"></div>
+      <p class="mut sm">Tarea 4: “AÑSBPWAGAJSÑAJKCLABPJRACGQ” con a=4, b=11 (con Ñ) → pon Descifrar y mira 😉</p></div>
+  </div>
+</section>
+
+<section class="slide T2" data-tema="Tema 2 · Criptografía clásica" data-title="Frecuencias, IC e IF">
+  <h2><span class="tg">TEMA 2</span> El detective de letras 🕵️: frecuencias, IC e IF</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 La idea de Al-Kindi (siglo IX)</div><p>En español hay letras que aparecen muchísimo (<b>E, A, O, S, R, N</b>) y otras casi nunca (<b>F, Z, J, X, W, K</b> no llegan juntas ni al 2 %). Las vocales son ~45 %. Si cuentas las letras del mensaje secreto, ¡la letra que más sale probablemente es la E!</p><p>Regla para recordar: <b>EAOSRN IDLCTU</b> (inglés: ETAOIN SHRDLU).</p></div>
+      <div class="card"><div class="ttl">📏 Dos medidores</div>
+        <p><b>IC (índice de coincidencia):</b> probabilidad de sacar dos letras iguales al azar. <span class="formula" style="font-size:15px">IC = Σ fᵢ(fᵢ−1) / N(N−1)</span></p>
+        <p><b>IF (índice de frecuencias, de 0 a 12):</b> cuántas de las 6 más comunes son de EAOSRN + cuántas de las 6 más raras son de FZJXWK.</p>
+        <table><tr><th>Resultado</th><th>Diagnóstico</th></tr><tr><td>IC ≈ 0,0775 · IF alto</td><td>🔀 <b>Transposición</b></td></tr><tr><td>IC ≈ 0,0775 · IF bajo</td><td>🔁 <b>Sustitución monoalfabética</b></td></tr><tr><td>IC ≈ 0,038</td><td>🌀 <b>Polialfabética</b> (Vigenère)</td></tr></table></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Toca los botones y mira cómo cambian las barras (naranja = vocales)</div><div data-w="freq"></div></div>
+  </div>
+</section>
+
+<section class="slide T2" data-tema="Tema 2 · Criptografía clásica" data-title="Vigenère y Kasiski">
+  <h2><span class="tg">TEMA 2</span> Vigenère: un César distinto para cada letra 🌀</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Cómo funciona</div><p>Escribes una palabra clave (PYTHON) debajo del mensaje, repitiéndola. Cada letra se <b>suma</b> con la letra de la clave que tiene debajo. Así la misma letra del mensaje se cifra distinto según dónde esté → <b>polialfabético</b>.</p><p class="formula">Cᵢ = (Mᵢ + Kᵢ) mod 26 &nbsp; Mᵢ = (Cᵢ − Kᵢ) mod 26</p><p>Ejemplo del profe: <b>HOLA MUNDO + PYTHON = WMEH AHCBH</b></p></div>
+      <div class="card why"><div class="ttl">🤔 ¿Por qué fue “indescifrable” 300 años?</div><p>Porque aplana las frecuencias: la E no siempre se vuelve la misma letra, así que contar letras ya no sirve directamente (IC ≈ 0,038).</p></div>
+      <div class="card warn"><div class="ttl">💥 ¿Cómo lo rompió Kasiski (1863)?</div><p>Si un pedazo de texto (“DE LA”) se repite y la clave cae igual sobre él, el cifrado también se repite. <b>La distancia entre repeticiones es múltiplo del largo de la clave.</b> Sacas el MCD de las distancias → largo de la clave (t). Luego partes el texto en t columnas: cada columna es un César → frecuencias.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Cifra y descifra</div><div data-w="vig"></div></div>
+  </div>
+</section>
+
+<section class="slide T2" data-tema="Tema 2 · Criptografía clásica" data-title="Playfair">
+  <h2><span class="tg">TEMA 2</span> Playfair: cifrar de a dos letras 👯</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Las reglas</div>
+      <ol><li>Arma una tabla de <b>5×5</b>: primero la clave sin letras repetidas, luego el resto del abecedario. <b>I y J comparten casilla</b> y <b>no hay Ñ</b> (25 casillas).</li>
+      <li>Parte el mensaje en <b>pares</b>. Si un par tiene dos letras iguales o queda una sola, se mete una <b>X</b>.</li>
+      <li>Para cada par:
+        <ul><li><b>Misma fila</b> → cada una toma la de su <b>derecha</b>.</li><li><b>Misma columna</b> → cada una toma la de <b>abajo</b>.</li><li><b>Rectángulo</b> → cada una se queda en su fila y toma la <b>columna de la otra</b>.</li></ul></li></ol></div>
+      <div class="card why"><div class="ttl">🤔 ¿Para qué de a dos?</div><p>Hay 26 letras pero ~600 pares: contar pares (dígrafos) es mucho más difícil que contar letras. Lo inventó Wheatstone (1854) y lo usaron los británicos hasta la 1ra Guerra Mundial. Se rompe con <b>frecuencia de dígrafos</b>.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Ejemplo del Excel del profe (toca los pares)</div><div data-w="playfair"></div></div>
+  </div>
+</section>
+
+<section class="slide T2" data-tema="Tema 2 · Criptografía clásica" data-title="Transposición simple por columnas">
+  <h2><span class="tg">TEMA 2</span> Transposición por columnas: escribo en filas, leo en columnas 📋</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 La receta del profe (de su Excel)</div>
+      <ol><li>Quita los espacios del mensaje.</li><li>Escribe la clave arriba: cada letra es una <b>columna</b> (PYTHON = 6 columnas).</li><li>Escribe el mensaje <b>por filas</b> debajo (de izquierda a derecha). La última fila puede quedar incompleta: <b>no se rellena</b>.</li><li>Numera las columnas según el <b>orden alfabético</b> de las letras de la clave: H=1, N=2, O=3, P=4, T=5, Y=6.</li><li>Lee <b>columna por columna</b> en ese orden (de arriba hacia abajo).</li></ol>
+      <p>Si una letra de la clave <b>se repite</b> (CRIPTOCIFRA tiene dos C), va primero <b>la de la izquierda</b>.</p></div>
+      <div class="card warn"><div class="ttl">💥 ¿Cómo se rompe?</div><p>Las letras no cambian → el IF sale alto (delata que es transposición) y luego se prueban anagramas por computadora.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ HOLA FACULTAD TECNOLOGIA con PYTHON → ATNAADLFAOHCTOLLCIOUEG</div><div data-w="transp" data-pre='{"m":"HOLA FACULTAD TECNOLOGIA","k1":"PYTHON"}'></div></div>
+  </div>
+</section>
+
+<section class="slide T2" data-tema="Tema 2 · Criptografía clásica" data-title="Doble transposición (1er Parcial ej.2)">
+  <h2><span class="tg">TEMA 2</span> Doble transposición 🔀🔀 <span class="pill or">1er Parcial · Pregunta 2</span></h2>
+  <div class="row">
+    <div class="col">
+      <div class="card exam"><div class="ttl">📝 Enunciado</div><p>MENSAJE: <b>CADENA A CIFRAR DESDE CRIPTOGRAFIA</b> · CLAVE 1: <b>CRIPTOCIFRA</b> · CLAVE 2: <b>PYTHON</b><br>a) Cifre con doble transposición (ronda 1 con clave 1, ronda 2 con clave 2). b) ¿Las claves son válidas? Explique la condición.</p>
+      <div class="steps">
+        <div class="st">Quito espacios: CADENAACIFRARDESDECRIPTOGRAFIA (30 letras).</div>
+        <div class="st">Ronda 1: tabla de 11 columnas (CRIPTOCIFRA). Orden alfabético: A(col 11)=1, C(1)=2, C(7)=3, F(9)=4, I(3)=5, I(8)=6, O(6)=7, P(4)=8, R(2)=9, R(10)=10, T(5)=11.</div>
+        <div class="st">Leo columnas en ese orden → <b>RPCATAEIIRDDGCCAADFEERAROFINSA</b></div>
+        <div class="st">Ronda 2: ese resultado en tabla de 6 columnas (PYTHON: H=1, N=2, O=3, P=4, T=5, Y=6) → <b class="ye">ARARNADDRATDAASREGFOCICEIPICEF</b></div>
+        <div class="st"><b>b)</b> La condición: los <b>largos de las claves deben ser coprimos</b> (mcd = 1) para que las dos permutaciones combinadas no se repitan con un período corto (no “degeneren” en una sola transposición fácil). Largo 11 y largo 6 → mcd(11, 6) = 1 → <b class="gr">sí son válidas</b>.</div>
+      </div></div>
+      <div class="card why"><div class="ttl">🤔 ¿Por qué hacerlo dos veces?</div><p>Una transposición se rompe probando anagramas. Dos seguidas mezclan tanto que fue usada por espías en la Guerra Fría y se creyó irrompible por décadas.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Mira las dos tablas</div><div data-w="transp" data-pre='{"m":"CADENA A CIFRAR DESDE CRIPTOGRAFIA","k1":"CRIPTOCIFRA","k2":"PYTHON"}'></div></div>
+  </div>
+  <pre class="py"><span class="k">def</span> transponer(mensaje, clave):
+    orden = []                                <span class="c"># columnas en orden alfabético</span>
+    <span class="k">for</span> letra <span class="k">in</span> sorted(clave):
+        <span class="k">for</span> col <span class="k">in</span> range(len(clave)):
+            <span class="k">if</span> clave[col] == letra <span class="k">and</span> col <span class="k">not in</span> orden:   <span class="c"># si se repite, gana la de la izquierda</span>
+                orden.append(col)
+                <span class="k">break</span>
+    cifrado = <span class="s">""</span>
+    <span class="k">for</span> col <span class="k">in</span> orden:
+        <span class="k">for</span> i <span class="k">in</span> range(col, len(mensaje), len(clave)):          <span class="c"># bajar por la columna</span>
+            cifrado += mensaje[i]
+    <span class="k">return</span> cifrado
+
+<span class="k">def</span> mcd(a, b):
+    <span class="k">while</span> b != <span class="n">0</span>:
+        a, b = b, a % b
+    <span class="k">return</span> a
+
+mensaje = <span class="s">"CADENA A CIFRAR DESDE CRIPTOGRAFIA"</span>.replace(<span class="s">" "</span>, <span class="s">""</span>)
+clave1, clave2 = <span class="s">"CRIPTOCIFRA"</span>, <span class="s">"PYTHON"</span>
+ronda1 = transponer(mensaje, clave1)
+ronda2 = transponer(ronda1, clave2)
+print(<span class="s">"Ronda 1:"</span>, ronda1)
+print(<span class="s">"Ronda 2:"</span>, ronda2)
+print(<span class="s">"mcd(largos) ="</span>, mcd(len(clave1), len(clave2)), <span class="s">"-> válidas si es 1"</span>)</pre>
+</section>
+
+<section class="slide T2" data-tema="Tema 2 · Criptografía clásica" data-title="Resumen: qué rompe a cada uno">
+  <h2><span class="tg">TEMA 2</span> Resumen: el punto débil de cada uno 🎯</h2>
+  <div class="card"><table>
+    <tr><th>Esquema</th><th>Tipo</th><th>Qué lo rompe</th><th>¿Por qué?</th></tr>
+    <tr><td>César</td><td>Monoalfabético</td><td>Fuerza bruta directa</td><td>Solo 26 claves</td></tr>
+    <tr><td>Afín</td><td>Monoalfabético</td><td>Fuerza bruta o frecuencias</td><td>Solo 18·27 claves y conserva frecuencias</td></tr>
+    <tr><td>Sustitución general</td><td>Monoalfabético</td><td>Análisis de frecuencias</td><td>27! claves… pero la E sigue siendo la que más sale</td></tr>
+    <tr><td>Vigenère</td><td>Polialfabético</td><td>Kasiski + IC + frecuencias por columna</td><td>La clave se repite</td></tr>
+    <tr><td>Playfair</td><td>Digrámico</td><td>Frecuencia de pares</td><td>Los pares también tienen frecuencias</td></tr>
+    <tr><td>Transposición simple</td><td>Transposición</td><td>IF + anagramas</td><td>Las letras no cambian</td></tr>
+    <tr><td>Transposición doble</td><td>Transposición</td><td>Búsqueda heurística por computadora</td><td>Mucho más mezclado, pero sigue sin cambiar letras</td></tr>
+  </table></div>
+  <div class="row">
+    <div class="col card kid"><div class="ttl">🧠 Lo que aprendimos de sus fracasos</div><p>Clave grande (que no se pueda probar todo) · que el cifrado no deje ver las frecuencias (difusión) · que no se note la relación con la clave (confusión) · algoritmo público y clave secreta (Kerckhoffs) · claves al azar · no reutilizar claves.</p></div>
+    <div class="col card quiz"><div class="ttl">❓ Un cifrado da IC = 0,077 e IF = 11. ¿Qué es?</div>
+      <button class="op" data-ok data-why="Las frecuencias son las del español Y las letras comunes siguen siendo E, A, O… → solo se movieron de lugar.">Transposición</button>
+      <button class="op" data-why="En sustitución el IC sería ~0,077 pero el IF bajo (las letras comunes cambiaron de nombre).">Sustitución monoalfabética</button>
+      <button class="op" data-why="Vigenère aplanaría el IC hacia 0,038.">Vigenère</button></div>
+  </div>
+</section>
+
+<!-- =================================================== TEMA 3 -->
+<section class="slide T3" id="s-t3" data-tema="Tema 3 · Teoría de números" data-title="El módulo: el reloj">
+  <h2><span class="tg">TEMA 3</span> El “mod”: la matemática del reloj 🕐</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Repartir caramelos</div><p>Tienes 17 caramelos y 6 amigos. Le das a cada uno 2 (12 caramelos) y te <b>sobran 5</b>. Ese “sobran” es el <b>resto</b> o <b>residuo</b>:</p><p class="formula">17 = 2·6 + 5 → 17 mod 6 = 5</p><p>En Python: <code>17 % 6</code> → 5.</p></div>
+      <div class="card kid"><div class="ttl">🕐 El reloj</div><p>Si son las 10 y pasan 5 horas, son la 1 (no las 15). Un reloj es “mod 12”: después del último número vuelve a empezar. En criptografía usamos relojes de cualquier tamaño: mod 26 (letras), mod 256 (bytes), mod n gigante (RSA).</p></div>
+      <div class="card"><div class="ttl">📐 Congruencia: “caen en el mismo lugar del reloj”</div><p class="formula">a ≡ b (mod n) &nbsp;⟺&nbsp; n divide a (a − b)</p><p>17 ≡ 5 (mod 6) porque 17 − 5 = 12 y 6 divide a 12. Todos los números que caen en el mismo lugar forman una <b>clase residual</b>: [5] = {…, −1, 5, 11, 17, 23, …}.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Cuenta vueltas en el reloj</div><div data-w="clock"></div><p class="mut sm">Prueba con un número negativo (−4 mod 6): también funciona, cae en 2. En el examen, si te sale −5, súmale el módulo.</p></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="Divisibilidad, primos y factorizar">
+  <h2><span class="tg">TEMA 3</span> Divisibilidad, primos y el candado matemático 🔢</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 ¿Qué es “a divide a b”?</div><p><b>a | b</b> significa que b se puede repartir en grupos de a sin que sobre nada: <code>b % a == 0</code>. Ej.: 3 | 6 (6 = 3·2), pero 4 ∤ 6 (sobran 2).</p></div>
+      <div class="card kid"><div class="ttl">🧱 Primos = los ladrillos</div><p>Un <b>primo</b> solo se divide entre 1 y él mismo (2, 3, 5, 7, 11, 13…). Todo número se arma multiplicando primos: 240 = 2⁴·3·5. <b>Factorizar</b> es desarmarlo en sus ladrillos.</p></div>
+      <div class="card why"><div class="ttl">🔒 El candado matemático (¡la base de RSA!)</div><p><b>Multiplicar</b> dos primos es facilísimo: 13·17 = 221. Pero si te dan 221 y preguntan “¿qué primos lo forman?” tienes que probar… y con números de 600 cifras ninguna computadora termina (≈ 4000 años para 240 cifras). Es como mezclar pintura: mezclar es fácil, separar es casi imposible.</p></div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">📝 Ejercicios de clase (resueltos)</div>
+        <table><tr><td>Enteros de 1 a 500 divisibles entre 7</td><td><b>71</b></td></tr>
+        <tr><td>…divisibles entre 4 y 6 a la vez (o sea entre 12)</td><td><b>41</b></td></tr>
+        <tr><td>n = 221 = p·q</td><td><b>13 · 17</b>, mcd(13,17) = 1</td></tr>
+        <tr><td>143, 187, 221 (registro Base64)</td><td>11·13, 11·17, 13·17: ¡comparten primos!</td></tr>
+        <tr><td>mcd(7056, 1764)</td><td><b>1764</b> (Euclides: 1 sola división)</td></tr></table></div>
+      <pre class="py"><span class="k">def</span> divisores(n):
+    lista = []
+    <span class="k">for</span> d <span class="k">in</span> range(<span class="n">1</span>, n + <span class="n">1</span>):
+        <span class="k">if</span> n % d == <span class="n">0</span>:
+            lista.append(d)
+    <span class="k">return</span> lista
+
+<span class="k">def</span> factorizar(n):           <span class="c"># 240 -> [2, 2, 2, 2, 3, 5]</span>
+    factores, d = [], <span class="n">2</span>
+    <span class="k">while</span> n > <span class="n">1</span>:
+        <span class="k">if</span> n % d == <span class="n">0</span>:
+            factores.append(d)
+            n = n // d
+        <span class="k">else</span>:
+            d += <span class="n">1</span>
+    <span class="k">return</span> factores</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="MCD y algoritmo de Euclides">
+  <h2><span class="tg">TEMA 3</span> MCD con Euclides: dividir hasta que sobre 0 ➗</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 ¿Qué es el MCD?</div><p>El <b>Máximo Común Divisor</b> es el número más grande que divide a los dos. Si mcd(a, b) = 1 decimos que son <b>coprimos</b> (no comparten ningún ladrillo primo). ¡“Coprimo” es la palabra más importante del tema!</p></div>
+      <div class="card"><div class="ttl">🪜 Euclides: la escalera</div><p class="formula">mcd(a, b) = mcd(b, a mod b)</p><ol><li>Divide el grande entre el chico: a = q·b + r.</li><li>Ahora el chico pasa a ser el grande y el resto el chico.</li><li>Repite hasta que el resto sea <b>0</b>.</li><li>El mcd es el <b>último resto que no fue 0</b>.</li></ol><p>240 = 3·72 + <b>24</b> → 72 = 3·24 + 0 → mcd = <b>24</b>.</p></div>
+      <div class="card why"><div class="ttl">🤔 ¿Por qué Euclides y no factorizar?</div><p>Factorizar números de 200 cifras es imposible; Euclides los hace en unos <b>cientos de divisiones</b> (crece con el número de cifras, O(log n)). <b>Tarea 4:</b> A = 6765, B = 4181 → mcd = 1 en <b>18 divisiones</b> (son números de Fibonacci: el peor caso de Euclides).</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Escalera de Euclides</div><div data-w="euclid"></div>
+      <pre class="py"><span class="k">def</span> algoritmo_euclides(a, b):    <span class="c"># así lo escribe el profe</span>
+    <span class="k">while</span> b != <span class="n">0</span>:
+        r = a % b
+        a = b
+        b = r
+    <span class="k">return</span> a</pre></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="El inverso modular: ¿qué es?">
+  <h2><span class="tg">TEMA 3</span> El inverso modular: el botón “deshacer” de multiplicar ↩️</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Con números normales</div><p>Para deshacer “×5” divides entre 5, o sea multiplicas por <b>1/5</b>, porque 5 · 1/5 = <b>1</b>.</p><p>En el reloj (mod) <b>no existen las fracciones</b>. Entonces buscamos un número entero que haga el mismo trabajo: uno que, multiplicado por a, dé <b>1</b> en el reloj.</p><p class="formula">a · a⁻¹ ≡ 1 (mod m)</p><p>Ej.: 9 · 14 = 126 = 5·25 + <b>1</b> → <b>9⁻¹ ≡ 14 (mod 25)</b>. ¡Este fue el ejercicio 1a del 2do Parcial!</p></div>
+      <div class="card warn"><div class="ttl">⚠️ No siempre existe</div><p>Existe <b>solo si mcd(a, m) = 1</b>. Prueba en el juego a = 6, m = 9: 6·x mod 9 solo da 0, 6, 3… ¡nunca 1! Porque 6 y 9 comparten el 3.</p></div>
+      <div class="card"><div class="ttl">🎯 ¿Dónde se usa?</div><p><b>Afín:</b> descifrar con a⁻¹ · <b>RSA:</b> d = e⁻¹ mod φ(n) · <b>TCR:</b> Nᵢ⁻¹ · <b>Congruencias:</b> despejar x · <b>Curvas elípticas:</b> cada suma de puntos.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Buscarlo “a lo bruto” (tabla de multiplicar del reloj)</div><div data-w="invtable"></div><p class="mut sm">Esto sirve con números chicos. Con números grandes (RSA) no puedes probar todos → por eso existe Euclides extendido (siguiente diapositiva).</p></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="Euclides extendido (proceso manual)">
+  <h2><span class="tg">TEMA 3</span> Euclides extendido: el inverso A MANO ✍️ <span class="pill or">sale en TODOS los exámenes</span></h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 La receta en 4 pasos (ejemplo 9⁻¹ mod 23, del profe)</div>
+      <div class="steps">
+        <div class="st"><b>¿Existe?</b> mcd(9, 23) = 1 ✔ (23 es primo).</div>
+        <div class="st"><b>Bajo la escalera de Euclides</b> (empiezo con el módulo):<br>23 = 2·9 + 5<br>9 = 1·5 + 4<br>5 = 1·4 + <b>1</b> ← llegué al 1</div>
+        <div class="st"><b>Subo la escalera</b> despejando el 1 y reemplazando los restos de abajo hacia arriba:<br>1 = 5 − 1·4<br>1 = 5 − 1·(9 − 1·5) = 2·5 − 1·9<br>1 = 2·(23 − 2·9) − 1·9 = 2·23 − <b>5</b>·9</div>
+        <div class="st"><b>Leo el número pegado al 9:</b> −5. Es negativo → le sumo 23: −5 + 23 = <b>18</b>. Compruebo: 9·18 = 162 = 7·23 + 1 ✔ → <b class="ye">9⁻¹ ≡ 18 (mod 23)</b></div>
+      </div></div>
+      <div class="card why"><div class="ttl">🤔 ¿Por qué funciona?</div><p><b>Identidad de Bézout:</b> si mcd(a, m) = 1, siempre existen x, y con <b>a·x + m·y = 1</b>. En el reloj de m, el m·y vale 0 (es vueltas completas), así que queda a·x ≡ 1 → ¡x es el inverso! Euclides extendido es la forma de encontrar ese x.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Tu turno: pon cualquier a y m</div><div data-w="inverse"></div>
+      <pre class="py"><span class="k">def</span> egcd(a, b):                      <span class="c"># Euclides extendido (de clase)</span>
+    <span class="k">if</span> b == <span class="n">0</span>: <span class="k">return</span> a, <span class="n">1</span>, <span class="n">0</span>
+    g, x, y = egcd(b, a % b)
+    <span class="k">return</span> g, y, x - (a // b) * y
+
+<span class="k">def</span> inverso(a, m):
+    g, x, _ = egcd(a, m)
+    <span class="k">if</span> g != <span class="n">1</span>: <span class="k">raise</span> ValueError(<span class="s">"no coprimos"</span>)
+    <span class="k">return</span> x % m                         <span class="c"># Python 3.8+: pow(a, -1, m)</span></pre></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="Resolver ax ≡ b (mod m)">
+  <h2><span class="tg">TEMA 3</span> Resolver una congruencia: dejar la x solita 🎯</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Igual que en una ecuación normal</div><p>En 3x = 6 divides entre 3. En <b>3x ≡ 5 (mod 7)</b> multiplicas ambos lados por <b>3⁻¹</b>:</p><p>3⁻¹ mod 7 = 5 (3·5 = 15 = 2·7 + 1) → x ≡ 5·5 = 25 ≡ <b>4 (mod 7)</b>. Compruebo: 3·4 = 12 ≡ 5 ✔</p></div>
+      <div class="card"><div class="ttl">🚦 Las 3 situaciones</div><table>
+        <tr><td>mcd(a, m) = 1</td><td class="gr">Una sola solución: x = a⁻¹·b</td></tr>
+        <tr><td>mcd = g y g divide a b</td><td class="or">g soluciones: divido todo entre g. Ej.: 4x ≡ 6 (mod 10) → 2x ≡ 3 (mod 5) → x ≡ 4 → <b>x = 4 y 9</b></td></tr>
+        <tr><td>mcd = g y g NO divide a b</td><td class="rd">Sin solución. Ej.: 3x ≡ 1 (mod 3), 6x ≡ 5 (mod 9)</td></tr></table></div>
+      <div class="card alt"><div class="ttl">💡 Truco de la resolución manual del profe</div><p>En vez del inverso, a veces multiplica por algo que deja “múltiplo del módulo ± x”: 7x ≡ 5 (mod 11) ×3 → 21x ≡ 15 → (22 − 1)x ≡ 15 → −x ≡ 15 → x ≡ −15 ≡ <b>7</b>. Es lo mismo, más rápido de cabeza.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Resuelve la que quieras</div><div data-w="linear"></div></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="Sistemas y Teorema Chino del Resto">
+  <h2><span class="tg">TEMA 3</span> Teorema Chino del Resto: el acertijo de los caramelos 🧧</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 El acertijo</div><p>“Tengo unos caramelos. Si los reparto de a 3 me sobran 2; de a 5 me sobran 3; de a 7 me sobran 2. ¿Cuántos tengo?” → x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7) → <b>x = 23</b>. El TCR dice que si los módulos son <b>coprimos entre sí</b>, hay <b>UNA sola respuesta</b> entre 0 y N−1, con N = 3·5·7 = 105.</p></div>
+      <div class="card"><div class="ttl">🪜 Receta del examen (método de sustitución)</div><ol>
+        <li>Resuelve <b>cada</b> congruencia sola (inverso) → x ≡ rᵢ (mod mᵢ). Esas son las <b>soluciones particulares</b>.</li>
+        <li>Verifica que los módulos sean coprimos y calcula N.</li>
+        <li>Escribe la primera como x = m₁·a + r₁ y <b>métela</b> en la segunda → despejas a con un inverso → a = m₂·b + t.</li>
+        <li>Reemplaza: x = m₁m₂·b + (algo). Repite con la tercera.</li>
+        <li>Respuesta: <b>x ≡ X (mod N)</b> = Np + X (solución general). ¡Comprueba en las originales!</li></ol></div>
+      <div class="card exam"><div class="ttl">📝 Resultados de tus exámenes</div><p>2do Parcial: {3x≡5 (7), 2x≡6 (11), 4x≡6 (13)} → particulares 4, 3, 8 → <b>x ≡ 333 (mod 1001)</b><br>Final: {5x≡2 (9), 7x≡3 (11), 8x≡3 (13)} → particulares 4, 2, 2 → <b>x ≡ 1003 (mod 1287)</b> → ¡ese era el exponente e!<br>Clase: {7x≡5 (11), 4x≡3 (9)} → 7, 3 → <b>x ≡ 84 (mod 99)</b></p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Resuelve sistemas (toca los ejemplos)</div><div data-w="crt"></div></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="Cifrado con sistema de congruencias">
+  <h2><span class="tg">TEMA 3</span> Cifrar con un sistema de congruencias 🔐 <span class="pill or">Tarea 3 · 2do Parcial 2b</span></h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 La idea del profe</div><p>La <b>llave</b> es la solución del sistema (K) y el reloj es N:</p><p class="formula">Cifrar: C = (M + K) mod N</p><p>Para <b>descifrar</b> no usa K directamente, usa las <b>soluciones particulares</b> de cada congruencia, y luego junta con el TCR:</p><ol><li>Mᵢ = (C − xᵢ) mod mᵢ para cada congruencia.</li><li>Resuelvo {M ≡ M₁ (m₁), M ≡ M₂ (m₂), …} con TCR → M.</li><li>M es la posición de la letra (A=0 … Z=25).</li></ol>
+      <p>Ej. de clase: U = 20 → C = (20 + 84) mod 99 = <b>5</b>. Descifrar: (5−7) mod 11 = 9, (5−3) mod 9 = 2 → TCR → <b>20 = U</b> ✔</p></div>
+      <div class="card why"><div class="ttl">🤔 ¿Por qué funciona?</div><p>Porque C − K ≡ M, y K ≡ xᵢ en cada módulo; así que C − xᵢ ≡ M (mod mᵢ). Tener M en cada módulo pequeño y juntarlas con TCR da M en el módulo grande. (Es la misma idea que hace a RSA-TCR 4 veces más rápido).</p></div>
+      <div class="card exam"><div class="ttl">📝 2do Parcial 2b</div><p>K = 333, N = 1001, particulares x≡4 (7), x≡3 (11), x≡8 (13) → el arreglo cifrado da <b class="ye">SEGUNDOPARCIALCRIPTO</b>. ¡Pruébalo con el botón Descifrar!</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Cifra y descifra (ya tiene el arreglo del examen)</div><div data-w="congcif"></div></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="Función φ de Euler">
+  <h2><span class="tg">TEMA 3</span> φ de Euler: contar los “amigos” de n 👫</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Qué cuenta φ(n)</div><p>φ(n) = cuántos números de 1 a n son <b>coprimos</b> con n (no comparten ningún primo con él). Son los que tienen inverso en el reloj de n.</p></div>
+      <div class="card"><div class="ttl">📐 Las 3 reglas (no cuentes a mano)</div>
+        <p>1️⃣ <b>p primo:</b> φ(p) = p − 1 &nbsp; (todos menos él mismo) → φ(7) = 6</p>
+        <p>2️⃣ <b>Potencia:</b> φ(pᵏ) = pᵏ − pᵏ⁻¹ → φ(27) = 27 − 9 = <b>18</b></p>
+        <p>3️⃣ <b>Producto de coprimos:</b> φ(m·n) = φ(m)·φ(n) → <b>φ(p·q) = (p−1)(q−1)</b> → φ(15) = 2·4 = 8 · φ(143) = 10·12 = 120</p></div>
+      <div class="card why"><div class="ttl">🔒 ¿Por qué es secreto en RSA?</div><p>Si sabes p y q, φ = (p−1)(q−1) es inmediato. Si solo sabes n, calcular φ(n) <b>es tan difícil como factorizar n</b>. Y con φ sacas d. Por eso φ, p y q son secretos.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Los verdes son los coprimos</div><div data-w="phi"></div></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="Euler y Fermat: potencias gigantes">
+  <h2><span class="tg">TEMA 3</span> Euler y Fermat: potencias gigantes sin calculadora 🚀</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Las potencias en el reloj dan vueltas</div><p>Mira 3ⁿ mod 7: 3, 2, 6, 4, 5, <b>1</b>, 3, 2, 6… ¡Cada 6 vuelve a 1! Ese 6 es φ(7). Entonces 3¹⁰⁰ es igual que 3 elevado a lo que sobra de 100 entre 6.</p></div>
+      <div class="card"><div class="ttl">📐 Los teoremas</div>
+        <p><b>Euler:</b> si mcd(a, n) = 1 → <span class="formula">a<sup>φ(n)</sup> ≡ 1 (mod n)</span></p>
+        <p><b>Fermat</b> (caso n = p primo y p ∤ a): <span class="formula">a<sup>p−1</sup> ≡ 1 (mod p)</span></p>
+        <p>➡️ <b>Los exponentes se achican módulo φ(n).</b></p>
+        <p>Ej.: 3¹⁰⁰ mod 7: φ = 6, 100 = 16·6 + <b>4</b> → 3⁴ = 81 ≡ <b>4</b>.<br>2do Parcial: <b>8²²² mod 15</b>: φ(15) = 8, 222 = 27·8 + 6 → 8⁶ ≡ (8²)³ = 64³ ≡ 4³ = 64 ≡ <b>4</b>.</p></div>
+      <div class="card alt"><div class="ttl">💡 Usos</div><p>Calcular potencias gigantes a mano · inverso alternativo a⁻¹ ≡ a<sup>φ(n)−1</sup> · <b>por qué RSA funciona</b>: (Mᵉ)ᵈ = M<sup>1+kφ</sup> ≡ M · prueba de primalidad de Fermat.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Resuelve paso a paso (toca los ejemplos)</div><div data-w="pow"></div></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="RSA: cómo funciona">
+  <h2><span class="tg">TEMA 3</span> RSA: el candado abierto hecho con números 🔓</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 La historia</div><p>Bob elige dos primos secretos y los multiplica → n. Publica n y un número e (su <b>candado abierto</b>). Cualquiera cifra con (e, n). Para abrir hace falta d (la <b>llave</b>), y d solo se puede calcular sabiendo p y q. ¡Y separar n en p y q es dificilísimo!</p></div>
+      <div class="card"><div class="ttl">🪜 Los 6 pasos (memorízalos)</div><table>
+        <tr><td>1</td><td>Elegir primos <b>p, q</b></td><td>11, 13</td></tr>
+        <tr><td>2</td><td><b>n = p·q</b></td><td>143</td></tr>
+        <tr><td>3</td><td><b>φ(n) = (p−1)(q−1)</b></td><td>120</td></tr>
+        <tr><td>4</td><td><b>e</b>: 1 &lt; e &lt; φ con <b>mcd(e, φ) = 1</b></td><td>53</td></tr>
+        <tr><td>5</td><td><b>d = e⁻¹ mod φ</b> (Euclides ext.)</td><td>77 (53·77 = 4081 = 34·120 + 1)</td></tr>
+        <tr><td>6</td><td>Cifrar <b>C = Mᵉ mod n</b> · Descifrar <b>M = Cᵈ mod n</b></td><td><code>pow(m, e, n)</code></td></tr></table>
+        <p>🔓 Pública = (e, n) · 🔑 Privada = (d, n)</p></div>
+    </div>
+    <div class="col">
+      <div class="card why"><div class="ttl">🤔 ¿Por qué Cᵈ devuelve M?</div><p>Como e·d ≡ 1 (mod φ), e·d = 1 + k·φ. Entonces Cᵈ = M<sup>e·d</sup> = M·(M<sup>φ</sup>)ᵏ ≡ M·1ᵏ = <b>M</b> por Euler. ¡Ahí está la magia!</p></div>
+      <div class="card why"><div class="ttl">🤔 ¿Por qué e debe ser coprimo con φ?</div><p>Porque si no, <b>no existe d</b> (no hay inverso) y además varias letras se cifran igual (choques) → no se puede descifrar. Lo ves en el juego 2 diapositivas adelante.</p></div>
+      <div class="card warn"><div class="ttl">💥 ¿Cuándo se rompe?</div><p>Si alguien factoriza n · si p, q son chicos (como en clase) · si dos claves comparten un primo: <b>mcd(N₁, N₂)</b> lo revela al instante (Tarea 4: mcd = 10007) · si cifras letra por letra, cada letra da siempre el mismo número → frecuencias · el algoritmo de <b>Shor</b> en una computadora cuántica.</p></div>
+      <div class="card"><div class="ttl">📏 Tamaños reales</div><p>RSA-2048 (dos primos de 1024 bits) ≈ 112 bits de seguridad. RSA-3072 ≈ 128 bits.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide T3" id="s-rsalab" data-tema="Tema 3 · Teoría de números" data-title="Laboratorio RSA">
+  <h2><span class="tg">TEMA 3</span> Laboratorio RSA 🧪 (genera claves, cifra y descifra)</h2>
+  <div class="card"><div data-w="rsa"></div></div>
+  <div class="row">
+    <div class="col card exam"><div class="ttl">📝 Final · Pregunta 2 (p = 11, q = 13)</div>
+      <div class="steps">
+        <div class="st">n = 143, φ = 120. Exponentes válidos con 1 &lt; e &lt; 120 y mcd(e, 120) = 1: <b>31</b> → 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 49, 53, 59, 61, 67, 71, 73, 77, 79, 83, 89, 91, 97, 101, 103, 107, 109, 113, 119.</div>
+        <div class="st">Calcular d de cada uno y ver cuáles cumplen <b>e = d</b> (e² ≡ 1 mod 120): <b>15</b> → 11, 19, 29, 31, 41, 49, 59, 61, 71, 79, 89, 91, 101, 109, 119.</div>
+        <div class="st">Los <b>87</b> exponentes NO válidos: al cifrar las 26 letras, <b>todos</b> producen al menos dos letras con el mismo cifrado (ver siguiente diapositiva).</div>
+        <div class="st">El menor válido mayor que 50 es <b>e = 53</b> → d = <b>77</b>. “CLAVE” (A=0) → <b>[19, 33, 0, 21, 75]</b> → descifrando vuelve a <b>CLAVE</b> ✔</div>
+      </div></div>
+    <div class="col card alt"><div class="ttl">🧠 Detalles que el profe puede preguntar</div><p>• Con A = 0 y B = 1: 0ᵉ = 0 y 1ᵉ = 1 → <b>A y B nunca cambian</b> (punto débil de cifrar letra por letra).<br>• “El exponente número 100 que cumple…”: cuenta los e válidos desde 2 hacia arriba (campo “posición”).<br>• En el 2do Parcial, con la posición <b>100</b> sale basura; con la <b>1000</b> sale <b>TECNOLOGIA</b>: los datos del examen corresponden a la posición 1000.</p></div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="e no válido: choques">
+  <h2><span class="tg">TEMA 3</span> ¿Qué pasa si e NO es coprimo con φ? 💥</h2>
+  <div class="row">
+    <div class="col card kid"><div class="ttl">🧒 Choques de letras</div><p>Si e comparte un factor con φ(n), la función “elevar a la e” deja de ser uno-a-uno: <b>dos letras distintas dan el mismo número</b>. Al recibir ese número, ¿cuál era? ¡No se sabe! Y además no existe d.</p><p>Prueba e = 2, 3, 4, 5, 6… (no válidos) y luego e = 7 (válido).</p></div>
+    <div class="col c2 card"><div class="ttl">🕹️ Cifra las 26 letras con n = 143</div><div data-w="colision"></div></div>
+  </div>
+</section>
+
+<section class="slide T3" id="s-rsatcr" data-tema="Tema 3 · Teoría de números" data-title="RSA descifrando con TCR (Final ej.1)">
+  <h2><span class="tg">TEMA 3</span> Descifrar RSA con el TCR ⚡ <span class="pill or">Final · Pregunta 1</span></h2>
+  <div class="row">
+    <div class="col">
+      <div class="card exam"><div class="ttl">📝 Enunciado</div><p>p = 13, q = 17, e = 5. cifrado = [163, 140, 215]. a) φ(n) y d con proceso manual del inverso. b) c<sup>d</sup> mod 13 y c<sup>d</sup> mod 17 por separado, <b>reduciendo previamente el exponente d</b>. c) Resolver x ≡ a (mod 13), x ≡ b (mod 17) a mano y escribir el mensaje.</p>
+      <div class="steps">
+        <div class="st">n = 221, <b>φ = 12·16 = 192</b>. Inverso de 5 mod 192: 192 = 38·5 + 2; 5 = 2·2 + 1 → 1 = 5 − 2·2 = 5 − 2·(192 − 38·5) = <b>77</b>·5 − 2·192 → <b>d = 77</b> (5·77 = 385 = 2·192 + 1 ✔)</div>
+        <div class="st">Reducir d (Fermat): en mod 13 → d mod 12 = <b>5</b>; en mod 17 → d mod 16 = <b>13</b>.</div>
+        <div class="st">163: 163 mod 13 = 7 → 7⁵ mod 13 = <b>11</b>; 163 mod 17 = 10 → 10¹³ mod 17 = <b>11</b> → x ≡ 11 (13), x ≡ 11 (17) → x = <b>11 = L</b></div>
+        <div class="st">140: 140 ≡ 10 (13) → 10⁵ ≡ <b>4</b>; 140 ≡ 4 (17) → 4¹³ ≡ <b>4</b> → x = <b>4 = E</b></div>
+        <div class="st">215: 215 ≡ 7 (13) → 7⁵ ≡ <b>11</b>; 215 ≡ 11 (17) → 11¹³ ≡ <b>7</b> → x = 13a + 11 ≡ 7 (17) → 13a ≡ −4 ≡ 13 → a ≡ 1 → x = <b>24 = Y</b></div>
+        <div class="st">Mensaje: <b class="ye">LEY</b> (con A = 0)</div>
+      </div></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Compruébalo</div><div data-w="rsatcr"></div>
+      <div class="card why" style="margin-top:.8vh"><div class="ttl">🤔 ¿Para qué hacerlo así?</div><p>Elevar a d módulo un primo chico (13 o 17) con exponente reducido es muchísimo más fácil que módulo n. En la vida real esto hace RSA <b>~4 veces más rápido</b>.</p></div></div>
+  </div>
+</section>
+
+<section class="slide T3" id="s-primos" data-tema="Tema 3 · Teoría de números" data-title="¿Es primo? Listas, Fermat y Miller-Rabin">
+  <h2><span class="tg">TEMA 3</span> ¿Es primo? Encontrar p y q en una lista 🔍</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card exam"><div class="ttl">📝 Final · Pregunta 3 (completa)</div>
+        <div class="steps">
+          <div class="st">Primos = [209, 211, 217, 223, 221, 229]: 209 = 11·19, <b>211 primo</b>, 217 = 7·31, <b>223 primo</b>, 221 = 13·17, 229 primo → ¿cuál par da 47053? <b>211 · 223 = 47053</b> ✔</div>
+          <div class="st">e es la solución del sistema {5x≡2 (9), 7x≡3 (11), 8x≡3 (13)} entre 0 y 1286 → <b>e = 1003</b>.</div>
+          <div class="st">φ = 210·222 = <b>46620</b>; mcd(1003, 46620) = 1 ✔ (e válido) → d = 1003⁻¹ mod 46620 = <b>29887</b>; 1003·29887 mod 46620 = 1 ✔</div>
+          <div class="st">mensajeCifrado = [3734, 4493, 35499, 5912, 30670, 38416] → Cᵈ mod n = 18, 4, 6, 20, 17, 14 → <b class="ye">SEGURO</b></div>
+        </div></div>
+      <div class="card kid"><div class="ttl">🧒 ¿Cómo sé si un número es primo?</div><p><b>Chiquito:</b> pruebo dividir entre 2, 3, 4… hasta √n. Si nadie divide, es primo.<br><b>Gigante</b> (15 cifras, 2do Parcial): eso tarda demasiado → <b>Miller-Rabin</b>.</p></div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">🕹️ Revisa una lista</div><div data-w="primos"></div></div>
+      <div class="card"><div class="ttl">🕹️ Una ronda de Miller-Rabin</div><div data-w="mr"></div>
+        <p class="sm"><b>Fermat:</b> si a<sup>n−1</sup> ≢ 1, n es compuesto seguro; si da 1, “quizás primo”. Los <b>números de Carmichael</b> (561 = 3·11·17) engañan a Fermat con todas las bases. <b>Miller-Rabin</b> escribe n−1 = 2ˢ·d y mira la cadena aᵈ, a²ᵈ…: si no aparece 1 al inicio o −1 en el camino → compuesto. Cada ronda falla como mucho ¼ → con 40 rondas, casi imposible equivocarse. Se usa <code>secrets</code> (no <code>random</code>) para elegir bases.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide T3" data-tema="Tema 3 · Teoría de números" data-title="Fácil vs difícil">
+  <h2><span class="tg">TEMA 3</span> Fácil 😊 vs Difícil 😵: por qué todo esto es seguro</h2>
+  <div class="row">
+    <div class="col card kid"><div class="ttl">😊 Fácil (tiempo polinomial)</div><ul><li>MCD y Euclides extendido</li><li>Exponenciación modular (pow)</li><li>Saber si es primo (Miller-Rabin, AKS)</li><li>Multiplicar p·q</li></ul></div>
+    <div class="col card warn"><div class="ttl">😵 Difícil (nadie conoce un método rápido)</div><ul><li><b>Factorizar</b> n = p·q → base de <b>RSA</b></li><li><b>Logaritmo discreto</b>: hallar x en gˣ ≡ y (mod p) → base de <b>Diffie-Hellman</b></li></ul><p class="sm">“Difícil” es una suposición, no un teorema. El algoritmo de <b>Shor (1997)</b> los resolvería en una computadora cuántica.</p></div>
+  </div>
+  <div class="card"><table><tr><th>Herramienta</th><th>Qué resuelve</th><th>Dónde se usa</th></tr>
+    <tr><td>Euclides extendido</td><td>mcd e inversos</td><td>Afín, d de RSA</td></tr><tr><td>Exponenciación rápida</td><td>aᵉ mod n</td><td>RSA, Diffie-Hellman</td></tr><tr><td>Euler y Fermat</td><td>Achicar exponentes; por qué RSA funciona</td><td>RSA, primalidad</td></tr><tr><td>TCR</td><td>Juntar módulos coprimos</td><td>RSA rápido, cifrado por congruencias</td></tr><tr><td>Miller-Rabin</td><td>¿n es primo?</td><td>Generar claves</td></tr><tr><td>Complejidad</td><td>Justificar tamaños de clave</td><td>Seguridad de RSA y DH</td></tr></table></div>
+  <div class="card exam"><div class="ttl">📝 Primos compartidos (Tarea 4 ej.8)</div><p>N1 = 100160063, N2 = 100440259 → <b>mcd = 10007</b> (Euclides, instantáneo) → N1 = 10007·10009, N2 = 10007·10037 → φ(N1) = 100 140 048, φ(N2) = 100 420 216. ¡Un dispositivo con mal generador de aleatorios rompe sus propias claves!</p></div>
+</section>
+
+<!-- =================================================== TEMA 4 -->
+<section class="slide T4" id="s-t4" data-tema="Tema 4 · Cifrado simétrico" data-title="Confusión, difusión y avalancha">
+  <h2><span class="tg">TEMA 4</span> Las 2 reglas de oro de Shannon: confusión 🌫️ y difusión 💨</h2>
+  <div class="row">
+    <div class="col card kid"><div class="ttl">🌫️ Confusión</div><p>Que no se pueda adivinar <b>la clave</b> mirando el cifrado. Se logra con <b>sustituciones no lineales</b> (cajas S, “S-box”): tablas raras donde cada byte se cambia por otro sin una fórmula simple.</p><p>En AES: <b>SubBytes</b>.</p></div>
+    <div class="col card kid"><div class="ttl">💨 Difusión</div><p>Que cada letra del mensaje <b>afecte a muchas</b> del cifrado, para que no se vean las estadísticas (frecuencias). Se logra con <b>permutaciones y mezclas</b>.</p><p>En AES: <b>ShiftRows</b> y <b>MixColumns</b>.</p></div>
+  </div>
+  <div class="card why"><div class="ttl">🏔️ Efecto avalancha</div><p>Si cambias <b>1 solo bit</b> del mensaje o de la clave, debe cambiar <b>más o menos la mitad</b> de los bits del cifrado. Como una bola de nieve que empieza chiquita y termina gigante. Si un cifrado no lo cumple, deja pistas. (Lo ves en vivo en el Tema 5 con SHA-256).</p></div>
+  <div class="card alt"><div class="ttl">🎯 Objetivo del tema según el profe</div><p>Explicar DES/3DES y una ronda de AES · <b>elegir</b> algoritmo y modo para un caso (seguridad vs rendimiento) · mostrar la fuga de <b>ECB</b> y el peligro de <b>reusar el IV/nonce</b> · usar <b>bibliotecas estándar</b> sin inventar cifrados propios.</p></div>
+</section>
+
+<section class="slide T4" data-tema="Tema 4 · Cifrado simétrico" data-title="DES y 3DES">
+  <h2><span class="tg">TEMA 4</span> DES y 3DES 🧓</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧓 DES (1977)</div><p>Cifra bloques de <b>64 bits (8 bytes)</b> con una clave de <b>56 bits efectivos</b> (64 con 8 de paridad), en 16 rondas (red de Feistel). Fue el estándar del mundo, pero 2⁵⁶ ≈ 7,2·10¹⁶ claves se prueban en <b>≈ 20 horas</b> hoy.</p></div>
+      <div class="card kid"><div class="ttl">👴👴👴 3DES = DES tres veces (EDE)</div><p class="formula">C = E<sub>K3</sub>( D<sub>K2</sub>( E<sub>K1</sub>(P) ) )</p><p><b>Cifrar</b> con K1 → <b>Descifrar</b> con K2 → <b>Cifrar</b> con K3. Con 2 o 3 claves: seguridad de <b>112 o 168 bits</b>.</p></div>
+      <div class="card why"><div class="ttl">🤔 ¿Por qué el medio es DEScifrar?</div><p>Por <b>compatibilidad</b>: si pones K1 = K2 = K3, el descifrar del medio deshace el primer cifrar y queda un DES simple. Así un equipo nuevo con 3DES puede hablar con uno viejo con DES. ¿Por qué no 2DES? Porque existe el ataque “encuentro a medio camino” que lo deja casi igual de débil que DES.</p></div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">⏱️ ¿Cuánto tarda la fuerza bruta?</div><table><tr><th>bits</th><th>claves</th><th>tiempo</th></tr><tr><td>56</td><td>7,2·10¹⁶</td><td class="rd">≈ 20 horas</td></tr><tr><td>112</td><td>5,2·10³³</td><td>≈ 1,6·10¹⁴ años</td></tr><tr><td>128</td><td>3,4·10³⁸</td><td>≈ 1,1·10¹⁹ años</td></tr><tr><td>256</td><td>1,2·10⁷⁷</td><td class="gr">≈ 3,7·10⁵⁷ años</td></tr></table>
+      <p class="sm">Otros ataques: <b>diferencial</b> (Biham y Shamir, 1990; DES ya lo resistía) y <b>lineal</b> (Matsui, 1993; rompió DES con 2⁴³ pares conocidos).</p></div>
+      <pre class="py"><span class="k">from</span> Crypto.Cipher <span class="k">import</span> DES          <span class="c"># pip install pycryptodome</span>
+<span class="k">from</span> Crypto.Util.Padding <span class="k">import</span> pad, unpad
+m = pad(b<span class="s">'Hola mundo criptografia'</span>, <span class="n">8</span>)       <span class="c"># DES: bloque de 8</span>
+e1 = DES.new(b<span class="s">'12345678'</span>, DES.MODE_ECB).encrypt(m)   <span class="c"># E con K1</span>
+d2 = DES.new(b<span class="s">'criptogr'</span>, DES.MODE_ECB).decrypt(e1)  <span class="c"># D con K2</span>
+e3 = DES.new(b<span class="s">'abcdefgh'</span>, DES.MODE_ECB).encrypt(d2)  <span class="c"># E con K3</span>
+print(e3.hex())   <span class="c"># igual que DES3.new(K1+K2+K3, DES3.MODE_ECB)</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide T4" data-tema="Tema 4 · Cifrado simétrico" data-title="AES por dentro">
+  <h2><span class="tg">TEMA 4</span> AES por dentro: una ronda paso a paso 🧊</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Lo básico</div><p>AES (Rijndael, de Daemen y Rijmen; NIST FIPS 197, 2001) cifra bloques de <b>128 bits = 16 bytes</b>, acomodados en una cajita de <b>4×4</b> llamada <b>estado</b>, llenada <b>por columnas</b>. Le aplica varias <b>rondas</b>, cada una con 4 pasos.</p>
+      <table><tr><th>Variante</th><th>Clave</th><th>Rondas</th><th>Claves de ronda</th></tr><tr><td>AES-128</td><td>16 bytes</td><td>10</td><td>11</td></tr><tr><td>AES-192</td><td>24 bytes</td><td>12</td><td>13</td></tr><tr><td>AES-256</td><td>32 bytes</td><td>14</td><td>15</td></tr></table>
+      <p class="sm">¿Por qué una clave de ronda más que rondas? Porque hay un AddRoundKey extra al principio. La última ronda no tiene MixColumns. Las claves de ronda salen de la clave original (“expansión de clave”).</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Aplica los 4 pasos en orden (son los reales de AES)</div><div data-w="aes"></div></div>
+  </div>
+</section>
+
+<section class="slide T4" data-tema="Tema 4 · Cifrado simétrico" data-title="Relleno PKCS#7">
+  <h2><span class="tg">TEMA 4</span> Relleno PKCS#7: completar el último bloque 🧩</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 La regla (una sola)</div><p>Si al último bloque le faltan <b>N</b> bytes, agrego <b>N bytes que valen N</b>. Si faltan 3 → 03 03 03. Si faltan 12 → doce 0x0C.</p><p class="formula">N = bloque − (largo mod bloque)</p></div>
+      <div class="card why"><div class="ttl">🤔 ¿Y si ya está justo?</div><p>¡Igual agrego un <b>bloque entero</b>! (16 bytes de 0x10 en AES, 8 bytes de 0x08 en DES). ¿Por qué? Porque el que descifra mira el <b>último byte</b> para saber cuánto quitar. Si no agregara nada y el mensaje terminara en 01, borraría una letra de verdad.</p></div>
+      <div class="card exam"><div class="ttl">📝 Ejercicio de la diapositiva (resuelto)</div><table><tr><th>Mensaje</th><th>Bloque 8 (DES real)</th><th>Bloque 16 (lo que dice el enunciado)</th></tr><tr><td>37 bytes</td><td>3 × 0x03</td><td>11 × 0x0B</td></tr><tr><td>32 bytes</td><td>8 × 0x08</td><td>16 × 0x10</td></tr><tr><td>15 bytes</td><td>1 × 0x01</td><td>1 × 0x01</td></tr></table>
+      <p class="sm rd">⚠ La diapositiva dice “16 bytes con valor 0x08” para el caso exacto: lo correcto es <b>0x10</b> (16) en bloque de 16. Y DES usa bloque de <b>8</b>, no 16.</p>
+      <p class="sm">PKCS#5 = el caso de bloques de 8; PKCS#7 = bloques de 1 a 255. El cifrado nunca es más corto que el mensaje.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Escribe un mensaje o pon el largo</div><div data-w="pad"></div></div>
+  </div>
+</section>
+
+<section class="slide T4" data-tema="Tema 4 · Cifrado simétrico" data-title="Modos de operación: ECB vs CBC">
+  <h2><span class="tg">TEMA 4</span> Modos de operación: ¿cómo cifro un mensaje largo? 🧱🧱🧱</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card"><div class="ttl">🕹️ Mira lo que pasa con un dibujo</div><div data-w="ecb"></div></div>
+      <div class="card kid"><div class="ttl">🧒 ¿Por qué se ve la carita en ECB?</div><p><b>ECB</b> cifra cada bloque <b>por separado</b>: dos bloques iguales (dos pedazos blancos) dan el <b>mismo</b> cifrado → se ve la silueta. <b>CBC</b> mezcla cada bloque con el cifrado anterior (XOR) y empieza con un <b>IV</b> aleatorio → todo parece ruido, y el mismo mensaje da cifrados distintos cada vez.</p></div>
+    </div>
+    <div class="col">
+      <div class="card"><table><tr><th>Modo</th><th>Bloque i</th><th>IV</th><th>Relleno</th><th>Hoy</th></tr>
+        <tr><td><b>ECB</b></td><td>Cᵢ = E(K, Pᵢ)</td><td>no</td><td>sí</td><td class="rd">no usar</td></tr>
+        <tr><td><b>CBC</b></td><td>Cᵢ = E(K, Pᵢ ⊕ Cᵢ₋₁), C₀ = IV</td><td>impredecible</td><td>sí</td><td class="or">heredado + MAC</td></tr>
+        <tr><td>CFB</td><td>Cᵢ = Pᵢ ⊕ E(K, Cᵢ₋₁)</td><td>impredecible</td><td>no</td><td>poco</td></tr>
+        <tr><td>OFB</td><td>Oᵢ = E(K, Oᵢ₋₁); Cᵢ = Pᵢ ⊕ Oᵢ</td><td>único</td><td>no</td><td>poco</td></tr>
+        <tr><td><b>CTR</b></td><td>Cᵢ = Pᵢ ⊕ E(K, nonce‖i)</td><td>nonce único</td><td>no</td><td class="gr">base de GCM</td></tr></table>
+        <p class="sm">Paralelo: ECB y CTR sí; CBC y CFB solo al descifrar; OFB no.</p></div>
+      <div class="card warn"><div class="ttl">⚠️ El IV: público pero impredecible</div><ul><li>El IV <b>no es secreto</b> (viaja junto al cifrado) pero debe ser <b>aleatorio</b> y <b>no repetirse</b> con la misma clave.</li><li>Reusar IV/nonce → el atacante ve la relación entre dos mensajes sin la clave (en CTR: C₁⊕C₂ = P₁⊕P₂).</li><li>IV predecible en CBC → ataque <b>BEAST</b> (2011).</li><li>Errores distintos al validar relleno → ataque <b>padding oracle</b> (Vaudenay, 2002).</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide T4" data-tema="Tema 4 · Cifrado simétrico" data-title="AES en Python y cómo elegir">
+  <h2><span class="tg">TEMA 4</span> AES en Python y cómo elegir bien 🐍</h2>
+  <div class="row">
+    <div class="col">
+      <pre class="py"><span class="c"># Como en clase (pycryptodome): AES-CBC</span>
+<span class="k">from</span> Crypto.Cipher <span class="k">import</span> AES
+<span class="k">from</span> Crypto.Util.Padding <span class="k">import</span> pad, unpad
+<span class="k">from</span> Crypto.Random <span class="k">import</span> get_random_bytes
+clave = get_random_bytes(<span class="n">32</span>)             <span class="c"># 32 bytes = AES-256</span>
+iv = get_random_bytes(<span class="n">16</span>)                <span class="c"># IV de 16 bytes, aleatorio</span>
+c = AES.new(clave, AES.MODE_CBC, iv).encrypt(pad(b<span class="s">'hola'</span>, <span class="n">16</span>))
+p = unpad(AES.new(clave, AES.MODE_CBC, iv).decrypt(c), <span class="n">16</span>)  <span class="c"># mismo IV</span></pre>
+      <pre class="py"><span class="c"># Lo moderno recomendado: AES-GCM (cifra + autentica)</span>
+<span class="k">from</span> cryptography.hazmat.primitives.ciphers.aead <span class="k">import</span> AESGCM
+<span class="k">import</span> os
+key = AESGCM.generate_key(bit_length=<span class="n">256</span>)
+nonce = os.urandom(<span class="n">12</span>)                    <span class="c"># ¡único por mensaje!</span>
+ct = AESGCM(key).encrypt(nonce, b<span class="s">"mensaje"</span>, b<span class="s">"cabecera"</span>)
+pt = AESGCM(key).decrypt(nonce, ct, b<span class="s">"cabecera"</span>)  <span class="c"># si lo alteran: InvalidTag</span></pre>
+    </div>
+    <div class="col">
+      <div class="card kid"><div class="ttl">✅ Buenas prácticas (pregunta típica de “justifique”)</div><ol><li><b>No inventes</b> cifrados: usa bibliotecas revisadas (cryptography, libsodium, OpenSSL).</li><li>Claves con generador <b>criptográfico</b> (<code>os.urandom</code>, <code>secrets</code>), <b>nunca escritas en el código</b>.</li><li>AES con clave ≥ 128 bits; mejor <b>AES-GCM</b> o ChaCha20-Poly1305 (AEAD: cifran y autentican).</li><li>Nunca ECB. Si CBC: IV aleatorio + MAC.</li><li>Nonce/IV único por mensaje.</li></ol></div>
+      <div class="card quiz"><div class="ttl">❓ Una empresa cifra fotos de clientes con AES-ECB y la misma clave siempre. ¿Qué cambias?</div>
+        <button class="op" data-why="DES es más débil (56 bits). Empeora todo.">Cambiar a DES, que es más simple</button>
+        <button class="op" data-ok data-why="ECB filtra patrones (la silueta). GCM usa nonce único, oculta patrones y además detecta modificaciones.">Usar AES-GCM con un nonce aleatorio por foto</button>
+        <button class="op" data-why="La clave más larga no arregla que bloques iguales den cifrados iguales.">Mantener ECB pero con clave de 256 bits</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== TEMA 5 -->
+<section class="slide T5" id="s-t5" data-tema="Tema 5 · Hash, MAC y aleatorios" data-title="Hash: la huella digital">
+  <h2><span class="tg">TEMA 5</span> Hash: la huella digital de los datos 🧬</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 ¿Qué es?</div><p>Una función hash es como una <b>licuadora mágica</b>: le metes cualquier cosa (una palabra o una película entera) y te da un “jugo” de <b>tamaño fijo</b>. SHA-256 da siempre <b>256 bits = 32 bytes = 64 caracteres hex</b>. Es la <b>huella digital</b> del archivo.</p></div>
+      <div class="card"><div class="ttl">📐 Propiedades (para explicar)</div><ul>
+        <li><b>Tamaño fijo</b> y rápido de calcular.</li>
+        <li><b>Una sola vía:</b> del jugo no puedes volver a la fruta (resistencia a <b>preimagen</b>).</li>
+        <li><b>Avalancha:</b> cambias una letra → cambia ~la mitad.</li>
+        <li><b>Sin choques:</b> muy difícil encontrar dos entradas con el mismo hash (<b>resistencia a colisiones</b>; por la paradoja del cumpleaños cuesta ~2<sup>n/2</sup>). MD5 y SHA-1 ya tienen choques → no usar. Usar <b>SHA-256</b> o SHA-3.</li></ul></div>
+      <div class="card why"><div class="ttl">🤔 ¿Para qué?</div><p><b>Integridad:</b> descargas un archivo y comparas su hash con el publicado. Guardar contraseñas (con sal). Firmas digitales (se firma el hash). En clase: <code>hashlib.sha256(datos).hexdigest()</code>.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Cambia UNA letra y mira la avalancha</div><div data-w="sha"></div></div>
+  </div>
+</section>
+
+<section class="slide T5" data-tema="Tema 5 · Hash, MAC y aleatorios" data-title="HMAC, PBKDF2 y Fernet">
+  <h2><span class="tg">TEMA 5</span> HMAC, contraseñas → claves, y Fernet 📦</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🔏 HMAC = hash + clave secreta</div><p>Un hash solo, cualquiera lo recalcula (un atacante cambia el mensaje y recalcula el hash). <b>HMAC-SHA256</b> mezcla el mensaje con una <b>clave secreta</b>: solo quien tiene la clave puede hacer el “sello”. Da <b>integridad + autenticidad</b>, pero <b>no no-repudio</b> (los dos tienen la clave).</p><p><b>Orden correcto: cifrar primero y autenticar después</b> (encrypt-then-MAC): al recibir, se verifica el sello <b>antes</b> de descifrar. Y con una <b>clave distinta</b> a la del cifrado.</p></div>
+      <div class="card kid"><div class="ttl">🧂 Contraseña ≠ clave: PBKDF2</div><p>“perro123” no sirve como clave AES (es corta y adivinable). <b>PBKDF2</b> aplica HMAC-SHA256 <b>muchísimas veces</b> (el profe usa 600 000) sobre contraseña + <b>sal</b>:</p><ul><li><b>Sal (salt):</b> bytes aleatorios, públicos, distintos cada vez → impide usar tablas precalculadas.</li><li><b>Iteraciones:</b> hacen lento cada intento del atacante (<i>key stretching</i>).</li></ul></div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="ttl">📦 Fernet: todo junto en una cajita</div><p>Especificación de la librería <code>cryptography</code>. Clave de <b>32 bytes</b> = 16 para HMAC + 16 para AES-128-CBC. El token (en Base64 url-safe) lleva:</p>
+      <div class="cells"><div class="cell">versión<small>claro</small></div><div class="cell">timestamp<small>claro</small></div><div class="cell">IV<small>claro</small></div><div class="cell hl">cifrado<small>secreto</small></div><div class="cell hl2">HMAC<small>sello</small></div></div>
+      <p class="sm">Mismo mensaje → tokens distintos (IV al azar). Clave equivocada → <code>InvalidToken</code> (no existe el “casi correcto”). El timestamp permite vencer tokens con <code>ttl</code>. Límites: no oculta el tamaño ni la hora, carga todo en memoria, y los dos lados siguen necesitando la misma clave.</p></div>
+      <pre class="py"><span class="k">from</span> cryptography.fernet <span class="k">import</span> Fernet
+clave = Fernet.generate_key()                 <span class="c"># 32 bytes en base64</span>
+f = Fernet(clave)
+token = f.encrypt(<span class="s">"Hola clase"</span>.encode(<span class="s">"utf-8"</span>))   <span class="c"># str -> bytes</span>
+mensaje = f.decrypt(token).decode(<span class="s">"utf-8"</span>)         <span class="c"># bytes -> str</span>
+
+<span class="c"># Con contraseña (como cifrado_simetrico_fernet_archivos.py)</span>
+kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=<span class="n">32</span>, salt=salt, iterations=<span class="n">600_000</span>)
+clave = base64.urlsafe_b64encode(kdf.derive(password.encode()))</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide T5" data-tema="Tema 5 · Hash, MAC y aleatorios" data-title="Números aleatorios">
+  <h2><span class="tg">TEMA 5</span> Números al azar: ¿de verdad son al azar? 🎲</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card kid"><div class="ttl">🧒 Dos tipos de “azar”</div><p><b>TRNG (verdadero):</b> sale de algo físico impredecible (ruido eléctrico, movimiento del mouse).<br><b>PRNG (seudoaleatorio):</b> una fórmula que <i>parece</i> al azar, pero si conoces la semilla, predices todo.</p></div>
+      <div class="card warn"><div class="ttl">⚠️ La regla para claves</div><p><code>random</code> (Mersenne Twister) es predecible → <b>nunca para claves</b>. Usar un <b>CSPRNG</b>: <code>secrets</code>, <code>os.urandom</code>, <code>get_random_bytes</code>. Por eso el Miller-Rabin del profe usa <code>secrets.randbelow</code>. Un mal generador produce primos repetidos → <b>claves RSA con primo compartido</b> (Tarea 4 ej.8).</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Generador congruencial lineal (usa el mod del Tema 3)</div><div data-w="lcg"></div></div>
+  </div>
+</section>
+
+<!-- =================================================== EXAMEN -->
+<section class="slide TX" id="s-receta" data-tema="Examen" data-title="Recetario: si te piden X, haz Y">
+  <h2><span class="tg">EXAMEN</span> Recetario: “si te piden… → haz…” 🍳</h2>
+  <div class="card"><table>
+    <tr><th style="width:30%">Si te piden…</th><th>Haz esto (en orden)</th></tr>
+    <tr><td>Datos en Base64 (“QT02…”, “TjE9…”)</td><td><code>base64.b64decode(s).decode()</code> → separa por <code>;</code> y <code>=</code>. Si salen solo 0-9a-f → otra capa hex.</td></tr>
+    <tr><td>XOR / suma con 1 byte</td><td>Bytes → <code>for k in range(256)</code> → <code>b ^ k</code> o <code>(b - k) % 256</code> → filtro <code>crypto{</code>…<code>}</code>.</td></tr>
+    <tr><td>Doble transposición</td><td>Sin espacios → tabla con clave 1 → leer columnas en orden alfabético → repetir con clave 2 → <b>mcd(largos) = 1</b> = válidas.</td></tr>
+    <tr><td>Inverso “proceso manual”</td><td>mcd = 1? → Euclides bajando → subiendo despejando el 1 → número pegado a “a” → si es negativo + m → comprobar.</td></tr>
+    <tr><td>aᵏ mod n</td><td>Factoriza n → φ(n) → mcd(a, n) = 1? → k mod φ → potencia chica (cuadrados) → (o Fermat en cada primo + TCR).</td></tr>
+    <tr><td>Sistema de congruencias</td><td>Cada una sola (inverso) → coprimos? → sustitución x = m₁a + r₁ … → x ≡ X (mod N) → comprobar.</td></tr>
+    <tr><td>Descifrar “con soluciones particulares”</td><td>Mᵢ = (C − xᵢ) mod mᵢ → TCR → letra (A=0).</td></tr>
+    <tr><td>RSA: “cuáles son primos”</td><td>Prueba cada uno (divisores hasta √n o Miller-Rabin) → el par cuyo producto es n.</td></tr>
+    <tr><td>RSA: exponente válido / “el número 100”</td><td>φ = (p−1)(q−1) → recorre e = 2, 3, … contando los que tienen mcd(e, φ) = 1.</td></tr>
+    <tr><td>RSA: clave privada</td><td><b>d = e⁻¹ mod φ</b> (Euclides extendido) → comprobar e·d mod φ = 1.</td></tr>
+    <tr><td>RSA: descifrar</td><td><code>pow(c, d, n)</code> → número → letra (A=0…Z=25; si el hex viene como '0x…', <code>int(x, 16)</code>).</td></tr>
+    <tr><td>RSA “reduciendo el exponente”</td><td>d mod (p−1), d mod (q−1) → c<sup>dp</sup> mod p, c<sup>dq</sup> mod q → TCR.</td></tr>
+    <tr><td>¿e = d? / ¿e no válido produce choques?</td><td>Para cada e: d = inv(e, φ), compara. Para no válidos: cifra las 26 letras y busca repetidos.</td></tr>
+  </table></div>
+  <div class="card warn"><div class="ttl">⚠️ Reglas del profe en el examen</div><p>“Ejercicios que utilicen funciones no estudiadas en clases no serán válidos” · “No se aceptan ejercicios generados por IA” → escribe con <b>tus</b> palabras y usa solo: <code>for</code>, <code>while</code>, <code>if</code>, <code>%</code>, <code>//</code>, <code>pow</code>, <code>chr</code>, <code>ord</code>, <code>base64</code>, <code>bytes.fromhex</code>, listas, y las funciones de clase (euclides, egcd, inverso, miller_rabin). Lee bien si el alfabeto es de <b>26</b> o <b>27</b> y si A vale <b>0</b> o <b>1</b>.</p></div>
+</section>
+
+<section class="slide TX" data-tema="Examen" data-title="Primer Parcial resuelto">
+  <h2><span class="tg">EXAMEN</span> Primer Parcial resuelto ✅</h2>
+  <div class="grid g2">
+    <div class="card exam"><div class="ttl">1 (15 pts) Sustitución vs transposición</div><p>Respuesta modelo en la diapositiva de <a href="#" data-go="s-t2" class="ye">sustitución vs transposición</a>. Clave: sustitución cambia <b>símbolos</b>, transposición cambia <b>posiciones</b>; ejemplos César / escítala; en transposición el <b>IF sale alto</b> porque las frecuencias se conservan.</p></div>
+    <div class="card exam"><div class="ttl">2 (30 pts) Doble transposición</div><p>Ronda 1 (CRIPTOCIFRA): <b>RPCATAEIIRDDGCCAADFEERAROFINSA</b><br>Ronda 2 (PYTHON): <b class="ye">ARARNADDRATDAASREGFOCICEIPICEF</b><br>Válidas: largos 11 y 6, <b>mcd = 1 → coprimos</b> ✔.</p></div>
+    <div class="card exam"><div class="ttl">3 (25 pts) XOR 1 byte, hex dentro de Base64</div><p>Base64 → hex → bytes → 256 claves → k = <b>90</b> → <b class="ye">crypto{combinando_capas_de_cifrado}</b></p></div>
+    <div class="card exam"><div class="ttl">4 (30 pts) Suma mod 256</div><p>hex → bytes → (b − k) % 256 → k = <b>37</b> → <b class="ye">crypto{suma_no_es_xor}</b></p></div>
+  </div>
+  <div class="card kid"><div class="ttl">🧠 ¿Qué aprendo de este examen?</div><p>El profe combina <b>capas</b> (Base64 + hex + XOR) y espera que reconozcas cada una. Siempre: 1) decodifica, 2) mira si quedan caracteres hex, 3) fuerza bruta con filtro de formato conocido. Y en teoría: explicar con ejemplo y relacionar con frecuencias.</p></div>
+</section>
+
+<section class="slide TX" data-tema="Examen" data-title="Segundo Parcial resuelto">
+  <h2><span class="tg">EXAMEN</span> Segundo Parcial resuelto ✅</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card exam"><div class="ttl">1a) Inverso de 9x ≡ 1 (mod 25)</div><div class="steps"><div class="st">mcd(9, 25) = 1 ✔</div><div class="st">25 = 2·9 + 7 · 9 = 1·7 + 2 · 7 = 3·2 + 1</div><div class="st">1 = 7 − 3·2 = 7 − 3·(9 − 7) = 4·7 − 3·9 = 4·(25 − 2·9) − 3·9 = 4·25 − <b>11</b>·9</div><div class="st">x = −11 + 25 = <b class="ye">14</b> → 9·14 = 126 = 5·25 + 1 ✔</div></div></div>
+      <div class="card exam"><div class="ttl">1b) 8²²² mod 15</div><div class="steps"><div class="st">15 = 3·5, φ(15) = 2·4 = 8, mcd(8, 15) = 1 → Euler: 8⁸ ≡ 1</div><div class="st">222 = 27·8 + 6 → 8²²² ≡ 8⁶</div><div class="st">8² = 64 ≡ 4 → 8⁶ = (8²)³ ≡ 4³ = 64 ≡ <b class="ye">4</b></div></div></div>
+      <div class="card exam"><div class="ttl">2a) Sistema {3x≡5 (7), 2x≡6 (11), 4x≡6 (13)}</div><div class="steps"><div class="st">3⁻¹ mod 7 = 5 → x ≡ 25 ≡ <b>4</b> (7) · 2⁻¹ mod 11 = 6 → x ≡ 36 ≡ <b>3</b> (11) · 4⁻¹ mod 13 = 10 → x ≡ 60 ≡ <b>8</b> (13)</div><div class="st">x = 7a + 4 → 7a + 4 ≡ 3 (11) → 7a ≡ 10 → 7⁻¹ = 8 → a ≡ 80 ≡ 3 → x = 77b + 25</div><div class="st">77b + 25 ≡ 8 (13) → 77 ≡ −1, 25 ≡ −1 → −b − 1 ≡ 8 → b ≡ 4 → x = 1001c + <b>333</b></div><div class="st"><b class="ye">x ≡ 333 (mod 1001)</b> · comprobación: 3·333 = 999 ≡ 5 (7) ✔ 2·333 = 666 ≡ 6 (11) ✔ 4·333 = 1332 ≡ 6 (13) ✔</div></div></div>
+    </div>
+    <div class="col">
+      <div class="card exam"><div class="ttl">2b) Descifrar con soluciones particulares</div><p>cifrado = [351, 337, 339, …] → para cada C: (C−4) mod 7, (C−3) mod 11, (C−8) mod 13 → TCR → M → letra (alfabeto de 26, A = 0).<br>351 → 4, 6, 5 → 18 = S · 337 → 4, 4, 4 → 4 = E · … → <b class="ye">SEGUNDOPARCIALCRIPTO</b></p></div>
+      <div class="card exam"><div class="ttl">3) RSA con arreglo “primos” de 15 cifras</div><div class="steps"><div class="st">Probar primalidad de los 20 números (Miller-Rabin): solo son primos <b>487690648866877</b> y <b>573402081616921</b> → p y q.</div><div class="st">n = p·q, φ = (p−1)(q−1). Contar exponentes e = 2, 3, 4… con mcd(e, φ) = 1.</div><div class="st">Con la posición <b>100</b> (e = 523) el descifrado da basura; con la posición <b>1000</b> → e = <b>5273</b> sí funciona (dato del examen).</div><div class="st">d = e⁻¹ mod φ; cada '0x…' → <code>int(x, 16)</code> → <code>pow(c, d, n)</code> → 19, 4, 2, 13, … → <b class="ye">TECNOLOGIA</b> (el '0x0' es 0 = A).</div></div></div>
+      <pre class="py"><span class="k">def</span> teorema_chino(residuos, modulos):     <span class="c"># por sustitución (fácil de explicar)</span>
+    x, paso = residuos[<span class="n">0</span>], modulos[<span class="n">0</span>]
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="n">1</span>, len(modulos)):
+        <span class="k">while</span> x % modulos[i] != residuos[i] % modulos[i]:
+            x = x + paso
+        paso = paso * modulos[i]
+    <span class="k">return</span> x, paso
+
+sols, mods = [<span class="n">4</span>, <span class="n">3</span>, <span class="n">8</span>], [<span class="n">7</span>, <span class="n">11</span>, <span class="n">13</span>]
+<span class="k">for</span> c <span class="k">in</span> cifrado:
+    res = [(c - sols[i]) % mods[i] <span class="k">for</span> i <span class="k">in</span> range(<span class="n">3</span>)]
+    m, _ = teorema_chino(res, mods)
+    print(<span class="s">"ABCDEFGHIJKLMNOPQRSTUVWXYZ"</span>[m], end=<span class="s">""</span>)</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide TX" data-tema="Examen" data-title="Examen Final resuelto">
+  <h2><span class="tg">EXAMEN</span> Examen Final resuelto ✅</h2>
+  <div class="grid g3">
+    <div class="card exam"><div class="ttl">1 (35 pts) RSA + TCR</div><p>p=13, q=17, e=5 → φ = <b>192</b>, d = <b>77</b> (192 = 38·5 + 2; 5 = 2·2 + 1 → 1 = 77·5 − 2·192).<br>d mod 12 = 5, d mod 16 = 13.<br>163 → (11, 11) → 11 = L · 140 → (4, 4) → 4 = E · 215 → (11, 7) → 24 = Y<br><b class="ye">LEY</b></p><button class="b" data-go="s-rsatcr">Ver paso a paso</button></div>
+    <div class="card exam"><div class="ttl">2 (35 pts) Exponentes con p=11, q=13</div><p>n = 143, φ = 120 → <b>31</b> exponentes válidos · <b>15</b> con e = d · los <b>87</b> no válidos producen choques · menor válido &gt; 50: <b>e = 53, d = 77</b> → CLAVE → [19, 33, 0, 21, 75] → CLAVE ✔</p><button class="b" data-go="s-rsalab">Abrir laboratorio</button></div>
+    <div class="card exam"><div class="ttl">3 (30 pts) RSA con sistema</div><p>{5x≡2 (9), 7x≡3 (11), 8x≡3 (13)} → 4, 2, 2 → <b>e = 1003</b> (mod 1287).<br>Primos: 211 y 223 → n = 47053, φ = 46620 → mcd(1003, 46620) = 1 ✔ → <b>d = 29887</b>.<br>[3734, 4493, 35499, 5912, 30670, 38416] → <b class="ye">SEGURO</b></p><button class="b" data-go="s-primos">Ver paso a paso</button></div>
+  </div>
+  <pre class="py"><span class="c"># FINAL - Pregunta 3 (con funciones de clase)</span>
+<span class="k">def</span> mcd(a, b):
+    <span class="k">while</span> b != <span class="n">0</span>:
+        a, b = b, a % b
+    <span class="k">return</span> a
+
+<span class="k">def</span> egcd(a, b):
+    <span class="k">if</span> b == <span class="n">0</span>: <span class="k">return</span> a, <span class="n">1</span>, <span class="n">0</span>
+    g, x, y = egcd(b, a % b)
+    <span class="k">return</span> g, y, x - (a // b) * y
+
+<span class="k">def</span> inverso(a, m):
+    g, x, _ = egcd(a, m)
+    <span class="k">return</span> x % m <span class="k">if</span> g == <span class="n">1</span> <span class="k">else</span> <span class="k">None</span>
+
+<span class="k">def</span> es_primo(n):
+    <span class="k">if</span> n &lt; <span class="n">2</span>: <span class="k">return</span> <span class="k">False</span>
+    d = <span class="n">2</span>
+    <span class="k">while</span> d * d &lt;= n:
+        <span class="k">if</span> n % d == <span class="n">0</span>: <span class="k">return</span> <span class="k">False</span>
+        d += <span class="n">1</span>
+    <span class="k">return</span> <span class="k">True</span>
+
+<span class="c"># a) sistema: soluciones particulares y TCR por sustitución</span>
+sistema = [(<span class="n">5</span>, <span class="n">2</span>, <span class="n">9</span>), (<span class="n">7</span>, <span class="n">3</span>, <span class="n">11</span>), (<span class="n">8</span>, <span class="n">3</span>, <span class="n">13</span>)]
+x, paso = <span class="n">0</span>, <span class="n">1</span>
+<span class="k">for</span> a, b, m <span class="k">in</span> sistema:
+    r = inverso(a, m) * b % m                <span class="c"># solución particular</span>
+    <span class="k">while</span> x % m != r:
+        x += paso
+    paso *= m
+e = x                                          <span class="c"># 1003</span>
+<span class="c"># b) primos</span>
+primos = [<span class="n">209</span>, <span class="n">211</span>, <span class="n">217</span>, <span class="n">223</span>, <span class="n">221</span>, <span class="n">229</span>]
+n = <span class="n">47053</span>
+p = q = <span class="n">0</span>
+<span class="k">for</span> i <span class="k">in</span> primos:
+    <span class="k">for</span> j <span class="k">in</span> primos:
+        <span class="k">if</span> i &lt; j <span class="k">and</span> es_primo(i) <span class="k">and</span> es_primo(j) <span class="k">and</span> i * j == n:
+            p, q = i, j
+phi = (p - <span class="n">1</span>) * (q - <span class="n">1</span>)
+<span class="c"># c) validez de e y clave privada</span>
+print(<span class="s">"e ="</span>, e, <span class="s">"mcd(e, phi) ="</span>, mcd(e, phi))
+d = inverso(e, phi)
+print(<span class="s">"d ="</span>, d, <span class="s">"e*d mod phi ="</span>, e * d % phi)
+<span class="c"># d) descifrar</span>
+alfabeto = <span class="s">"ABCDEFGHIJKLMNOPQRSTUVWXYZ"</span>
+mensajeCifrado = [<span class="n">3734</span>, <span class="n">4493</span>, <span class="n">35499</span>, <span class="n">5912</span>, <span class="n">30670</span>, <span class="n">38416</span>]
+texto = <span class="s">""</span>
+<span class="k">for</span> c <span class="k">in</span> mensajeCifrado:
+    texto += alfabeto[pow(c, d, n)]
+print(texto)                                   <span class="c"># SEGURO</span></pre>
+</section>
+
+<section class="slide TX" data-tema="Examen" data-title="Final ej.2 en Python">
+  <h2><span class="tg">EXAMEN</span> Final · Pregunta 2 en Python 🐍</h2>
+  <div class="row">
+    <div class="col">
+<pre class="py">p, q = <span class="n">11</span>, <span class="n">13</span>
+n, phi = p * q, (p - <span class="n">1</span>) * (q - <span class="n">1</span>)
+alfabeto = <span class="s">"ABCDEFGHIJKLMNOPQRSTUVWXYZ"</span>
+
+<span class="c"># a) exponentes válidos 1 &lt; e &lt; phi</span>
+validos = []
+<span class="k">for</span> e <span class="k">in</span> range(<span class="n">2</span>, phi):
+    <span class="k">if</span> mcd(e, phi) == <span class="n">1</span>:
+        validos.append(e)
+print(<span class="s">"Válidos:"</span>, validos, len(validos))       <span class="c"># 31</span>
+
+<span class="c"># b) d de cada uno y cuáles cumplen e = d</span>
+iguales = []
+<span class="k">for</span> e <span class="k">in</span> validos:
+    d = inverso(e, phi)
+    print(e, d, e * d % phi)
+    <span class="k">if</span> e == d:
+        iguales.append(e)
+print(<span class="s">"e = d:"</span>, iguales, len(iguales))         <span class="c"># 15</span>
+
+<span class="c"># c) no válidos: ¿dos letras con el mismo cifrado?</span>
+<span class="k">for</span> e <span class="k">in</span> range(<span class="n">2</span>, phi):
+    <span class="k">if</span> mcd(e, phi) != <span class="n">1</span>:
+        cifrados = []
+        <span class="k">for</span> m <span class="k">in</span> range(<span class="n">26</span>):
+            cifrados.append(pow(m, e, n))
+        choque = len(cifrados) != len(set(cifrados))
+        print(e, <span class="s">"choca"</span> <span class="k">if</span> choque <span class="k">else</span> <span class="s">"no choca"</span>)
+
+<span class="c"># d) menor válido &gt; 50, cifrar y descifrar CLAVE</span>
+<span class="k">for</span> e <span class="k">in</span> validos:
+    <span class="k">if</span> e > <span class="n">50</span>:
+        <span class="k">break</span>
+d = inverso(e, phi)
+c = [pow(alfabeto.index(l), e, n) <span class="k">for</span> l <span class="k">in</span> <span class="s">"CLAVE"</span>]
+print(e, d, c)                                 <span class="c"># 53 77 [19, 33, 0, 21, 75]</span>
+print(<span class="s">""</span>.join(alfabeto[pow(x, d, n)] <span class="k">for</span> x <span class="k">in</span> c))</pre>
+    </div>
+    <div class="col">
+<pre class="py"><span class="c"># FINAL - Pregunta 1: descifrar con TCR</span>
+p, q, e = <span class="n">13</span>, <span class="n">17</span>, <span class="n">5</span>
+phi = (p - <span class="n">1</span>) * (q - <span class="n">1</span>)                  <span class="c"># 192</span>
+d = inverso(e, phi)                          <span class="c"># 77</span>
+cifrado = [<span class="n">163</span>, <span class="n">140</span>, <span class="n">215</span>]
+alfabeto = <span class="s">"ABCDEFGHIJKLMNOPQRSTUVWXYZ"</span>
+texto = <span class="s">""</span>
+<span class="k">for</span> c <span class="k">in</span> cifrado:
+    a = pow(c % p, d % (p - <span class="n">1</span>), p)        <span class="c"># exponente reducido (Fermat)</span>
+    b = pow(c % q, d % (q - <span class="n">1</span>), q)
+    x = a
+    <span class="k">while</span> x % q != b:                       <span class="c"># TCR: x = a, a+13, a+26...</span>
+        x += p
+    print(c, a, b, x)
+    texto += alfabeto[x]
+print(texto)                                 <span class="c"># LEY</span></pre>
+      <div class="card why"><div class="ttl">🤔 ¿Por qué <code>while x % q != b: x += p</code> funciona?</div><p>Todos los x que cumplen x ≡ a (mod p) son a, a+p, a+2p… Recorro esa lista hasta encontrar el que además cumple x ≡ b (mod q). Como p y q son coprimos, aparece antes de p·q. ¡Es el TCR “a lo bruto”, fácil de explicar!</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide TX" data-tema="Examen" data-title="Práctica infinita">
+  <h2><span class="tg">EXAMEN</span> Práctica infinita 🎲 (ejercicios nuevos cada vez)</h2>
+  <div class="card"><div data-w="practica"></div></div>
+  <div class="card kid"><div class="ttl">🏋️ Cómo entrenar</div><p>Haz 3 de cada tipo <b>en papel primero</b> y luego comprueba. Si fallas, abre “Ver solución” y compara paso por paso. Los más importantes para mañana: <b>Inverso</b>, <b>Potencia con Euler</b>, <b>Sistema (TCR)</b> y <b>RSA: hallar d</b>.</p></div>
+</section>
+
+<section class="slide TX" data-tema="Examen" data-title="Hoja de fórmulas y consejos finales">
+  <h2><span class="tg">EXAMEN</span> Hoja de fórmulas + consejos para mañana 🍀</h2>
+  <div class="row">
+    <div class="col card"><table>
+      <tr><td>César</td><td>C = (M + k) mod n</td></tr>
+      <tr><td>Afín</td><td>C = (aM + b) mod n · M = a⁻¹(C − b) mod n · mcd(a, n) = 1</td></tr>
+      <tr><td>Vigenère</td><td>Cᵢ = (Mᵢ + Kᵢ) mod 26</td></tr>
+      <tr><td>IC</td><td>Σ f(f−1) / N(N−1) · español 0,0775 · azar 0,038</td></tr>
+      <tr><td>Euclides</td><td>mcd(a, b) = mcd(b, a mod b)</td></tr>
+      <tr><td>Inverso</td><td>a·x + m·y = 1 → a⁻¹ = x mod m</td></tr>
+      <tr><td>ax ≡ b</td><td>solución si mcd(a, m) | b (hay mcd soluciones)</td></tr>
+      <tr><td>TCR</td><td>x = Σ rᵢ Nᵢ Nᵢ⁻¹ mod N, Nᵢ = N/mᵢ</td></tr>
+      <tr><td>φ</td><td>φ(p) = p−1 · φ(pᵏ) = pᵏ − pᵏ⁻¹ · φ(pq) = (p−1)(q−1)</td></tr>
+      <tr><td>Euler/Fermat</td><td>a<sup>φ(n)</sup> ≡ 1 · a<sup>p−1</sup> ≡ 1 → exponente mod φ</td></tr>
+      <tr><td>RSA</td><td>n = pq · mcd(e, φ) = 1 · d = e⁻¹ mod φ · C = Mᵉ · M = Cᵈ (mod n)</td></tr>
+      <tr><td>Miller-Rabin</td><td>n−1 = 2ˢd · aᵈ ≡ 1 o a<sup>2ʳd</sup> ≡ −1</td></tr>
+      <tr><td>Claves simétricas</td><td>n(n−1)/2 · ≥ 128 bits · AES 10/12/14 rondas</td></tr>
+      <tr><td>PKCS#7</td><td>N = B − (L mod B) bytes de valor N</td></tr>
+      <tr><td>XOR</td><td>A⊕A = 0 · A⊕0 = A · conmutativa · asociativa</td></tr>
+    </table></div>
+    <div class="col">
+      <div class="card kid"><div class="ttl">🍀 Consejos para el examen</div><ol>
+        <li>Lee <b>dos veces</b> el enunciado: ¿alfabeto 26 o 27? ¿A = 0 o A = 1? ¿“proceso manual” o script?</li>
+        <li>Siempre <b>comprueba</b>: a·a⁻¹ mod m = 1; mete la x en el sistema original; vuelve a cifrar lo descifrado.</li>
+        <li>Si un resultado sale negativo, <b>súmale el módulo</b>.</li>
+        <li>En el manual escribe <b>cada división</b> de Euclides: dan puntos por el proceso.</li>
+        <li>En el script: <code>print</code> de cada inciso con su letra (a, b, c) como en tus tareas.</li>
+        <li>Si el mensaje te sale basura, revisa: e correcto, d = inverso de e mod <b>φ</b> (no mod n), y A = 0.</li>
+        <li>Respira: si sabes <b>inverso + TCR + RSA</b>, tienes la mayoría de los puntos. 💪</li></ol></div>
+      <div class="card exam" style="text-align:center"><div class="big">🎓</div><p style="font-size:1.3em"><b>¡Tú puedes!</b> Repasa la práctica infinita 20 minutos antes de dormir y mañana una vez más.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="bar">
+  <button id="bMenu">☰ Índice</button>
+  <button id="bPrev">◀</button><span class="cnt" id="cnt"></span><button id="bNext">▶</button>
+  <div class="prog"><i id="prog"></i></div>
+  <span class="tema" id="tema"></span>
+  <button id="bFull">⛶</button>
+</div>
+<div id="menu"><h2>📚 Índice (toca para ir) <button class="b" onclick="document.getElementById('menu').classList.remove('on')">✕ Cerrar</button></h2><div id="menuList"></div></div>
+
+<script src="js/cripto.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
