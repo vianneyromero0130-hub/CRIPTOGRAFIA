@@ -1154,7 +1154,7 @@ clave = base64.urlsafe_b64encode(kdf.derive(password.encode()))</pre>
       <div class="card exam"><div class="ttl">2a) Sistema {3x≡5 (7), 2x≡6 (11), 4x≡6 (13)}</div><div class="steps"><div class="st">3⁻¹ mod 7 = 5 → x ≡ 25 ≡ <b>4</b> (7) · 2⁻¹ mod 11 = 6 → x ≡ 36 ≡ <b>3</b> (11) · 4⁻¹ mod 13 = 10 → x ≡ 60 ≡ <b>8</b> (13)</div><div class="st">x = 7a + 4 → 7a + 4 ≡ 3 (11) → 7a ≡ 10 → 7⁻¹ = 8 → a ≡ 80 ≡ 3 → x = 77b + 25</div><div class="st">77b + 25 ≡ 8 (13) → 77 ≡ −1, 25 ≡ −1 → −b − 1 ≡ 8 → b ≡ 4 → x = 1001c + <b>333</b></div><div class="st"><b class="ye">x ≡ 333 (mod 1001)</b> · comprobación: 3·333 = 999 ≡ 5 (7) ✔ 2·333 = 666 ≡ 6 (11) ✔ 4·333 = 1332 ≡ 6 (13) ✔</div></div></div>
     </div>
     <div class="col">
-      <div class="card exam"><div class="ttl">2b) Descifrar con soluciones particulares</div><p>cifrado = [351, 337, 339, …] → para cada C: (C−4) mod 7, (C−3) mod 11, (C−8) mod 13 → TCR → M → letra (alfabeto de 26, A = 0).<br>351 → 4, 6, 5 → 18 = S · 337 → 4, 4, 4 → 4 = E · … → <b class="ye">SEGUNDOPARCIALCRIPTO</b></p></div>
+      <div class="card exam"><div class="ttl">2b) Descifrar con soluciones particulares</div><p>cifrado = [351, 337, 339, …] → para cada C: (C−4) mod 7, (C−3) mod 11, (C−8) mod 13 → TCR → M → letra (alfabeto de 26, A = 0).<br>351 → 4, 7, 5 → 18 = S · 337 → 4, 4, 4 → 4 = E · … → <b class="ye">SEGUNDOPARCIALCRIPTO</b></p></div>
       <div class="card exam"><div class="ttl">3) RSA con arreglo “primos” de 15 cifras</div><div class="steps"><div class="st">Probar primalidad de los 20 números (Miller-Rabin): solo son primos <b>487690648866877</b> y <b>573402081616921</b> → p y q.</div><div class="st">n = p·q, φ = (p−1)(q−1). Contar exponentes e = 2, 3, 4… con mcd(e, φ) = 1.</div><div class="st">Con la posición <b>100</b> (e = 523) el descifrado da basura; con la posición <b>1000</b> → e = <b>5273</b> sí funciona (dato del examen).</div><div class="st">d = e⁻¹ mod φ; cada '0x…' → <code>int(x, 16)</code> → <code>pow(c, d, n)</code> → 19, 4, 2, 13, … → <b class="ye">TECNOLOGIA</b> (el '0x0' es 0 = A).</div></div></div>
       <pre class="py"><span class="k">def</span> teorema_chino(residuos, modulos):     <span class="c"># por sustitución (fácil de explicar)</span>
     x, paso = residuos[<span class="n">0</span>], modulos[<span class="n">0</span>]
@@ -1352,6 +1352,9 @@ print(texto)                                 <span class="c"># LEY</span></pre>
 <div id="menu"><h2>📚 Índice (toca para ir) <button class="b" onclick="document.getElementById('menu').classList.remove('on')">✕ Cerrar</button></h2><div id="menuList"></div></div>
 
 <script src="js/cripto.js"></script>
+<script src="js/notas1.js"></script>
+<script src="js/notas2.js"></script>
+<script src="js/notas3.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

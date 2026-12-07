@@ -11,6 +11,11 @@ const ints = s => (String(s).match(/-?\d+/g) || []).map(Number);
 /* ================= NAVEGACIÓN ================= */
 const slides = $$('.slide');
 let cur = 0;
+// Notas largas que viven en js/notas*.js (clave = data-title de la diapositiva)
+if (window.NOTAS) slides.forEach(s => {
+  const t = s.dataset.title;
+  if (t && NOTAS[t] && !s.querySelector('aside.nota')) { const a = document.createElement('aside'); a.className = 'nota'; a.innerHTML = NOTAS[t]; s.appendChild(a); }
+});
 function go(i) {
   i = Math.max(0, Math.min(slides.length - 1, i));
   slides[cur].classList.remove('active');
