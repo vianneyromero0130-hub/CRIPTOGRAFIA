@@ -139,3 +139,5 @@ svg text{font-family:"Segoe UI",Arial,sans-serif}
 #nota code,#nota .mono{font-family:Consolas,monospace;background:#ffffff12;padding:0 .3em;border-radius:4px}
 #nota details{background:#ffffff08;border-radius:10px;padding:.5em .9em;margin:.5em 0}
 #nota summary{cursor:pointer;font-weight:700;color:var(--gr)}
+button.b.sel{outline:3px solid var(--ye);outline-offset:1px}
+.mono{font-family:Consolas,monospace}

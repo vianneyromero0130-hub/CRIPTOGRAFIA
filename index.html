@@ -282,6 +282,138 @@ Ahora tú quieres mandarle un secreto: tomas uno de sus candados abiertos, metes
   </table></div>
 </section>
 
+<section class="slide T1" id="s-palabra" data-tema="Tema 1 · Fundamentos" data-title="¿Cómo una palabra se vuelve número?">
+  <h2><span class="tg">TEMA 1</span> ¿Cómo “HOLA” se vuelve números… y luego otra palabra? 🔤➡️🔢➡️🔤</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 34%">
+      <div class="card kid"><div class="ttl">🧒 La idea en 3 frases</div>
+        <p>1️⃣ La computadora <b>no sabe leer letras</b>: solo entiende números (en el fondo, focos prendidos y apagados).</p>
+        <p>2️⃣ Por eso usamos un <b>diccionario</b> que le da un número a cada letra. Hay dos que debes conocer:</p>
+        <table><tr><th>Diccionario</th><th>H</th><th>O</th><th>L</th><th>A</th></tr>
+        <tr><td>Abecedario de clase (A=0)</td><td>7</td><td>14</td><td>11</td><td>0</td></tr>
+        <tr><td>ASCII (la computadora)</td><td>72</td><td>79</td><td>76</td><td>65</td></tr></table>
+        <p>3️⃣ Con números sí se pueden hacer <b>cuentas</b> (sumar, XOR, potencias). Hago la cuenta y el número que sale lo vuelvo a convertir en letra con el mismo diccionario → ¡otra palabra!</p>
+        <p class="formula" style="font-size:15px">HOLA → 7 14 11 0 → +3 → 10 17 14 3 → KROD</p></div>
+      <div class="card why"><div class="ttl">📖 ¿Te perdiste?</div><p>Abre la <b>Nota</b> (botón amarillo abajo o tecla <span class="kbd">N</span>): está explicado todo, letra por letra, con dibujos de focos, cuentas a mano y Python.</p></div>
+    </div>
+    <div class="col card"><div class="ttl">🕹️ Traductor en cámara lenta</div><div data-w="palabra"></div></div>
+  </div>
+<aside class="nota">
+<h3>1. ¿Por qué hay que convertir las letras en números?</h3>
+<p>Una computadora, por dentro, está hecha de millones de interruptores chiquititos que solo pueden estar <b>prendidos (1)</b> o <b>apagados (0)</b>. No tiene “letras” adentro: no hay una H dibujada en el chip. Solo hay <b>números</b>.</p>
+<p>Y la criptografía es, en el fondo, <b>matemática</b>: sumar, multiplicar, elevar a potencias, hacer XOR. Esas cuentas solo se pueden hacer con números. No puedes calcular “H + 3”, pero sí “7 + 3”.</p>
+<div class="clave">💡 Por eso <b>TODO</b> ejercicio de criptografía tiene siempre la misma forma de sándwich:<br>
+<b>palabra → números</b> (con un diccionario) → <b>cuenta</b> (el cifrado) → <b>números nuevos</b> → <b>palabra nueva</b> (con el mismo diccionario).<br>Para descifrar haces lo mismo pero con la cuenta “al revés”.</div>
+
+<h3>2. Diccionario 1: el abecedario de clase (A = 0)</h3>
+<div class="cuento">🧒 Pon las letras en fila y numéralas, como los asientos de un bus, pero <b>empezando en 0</b>:<br>
+<span class="mono">A=0 B=1 C=2 D=3 E=4 F=5 G=6 H=7 I=8 J=9 K=10 L=11 M=12 N=13 O=14 P=15 Q=16 R=17 S=18 T=19 U=20 V=21 W=22 X=23 Y=24 Z=25</span></div>
+<p><b>Truco para encontrar el número de una letra:</b> cuenta cuántas letras hay ANTES de ella. Antes de la H están A B C D E F G = 7 letras → <b>H = 7</b>. Antes de la O hay 14 → <b>O = 14</b>.</p>
+<p><b>¿Por qué empezar en 0 y no en 1?</b> Por el <b>módulo</b>. Cuando haces “mod 26”, los restos posibles son 0, 1, 2… 25 (nunca 26). Si A = 0, cada resto corresponde exactamente a una letra, sin huecos. Si empezaras en 1, el resto 0 no sería ninguna letra y la Z (26) daría 0 → lío.</p>
+<p><b>¿Dónde se usa?</b> César, afín, Vigenère, el cifrado con congruencias del 2do Parcial y el RSA del Final (LEY, CLAVE, SEGURO).</p>
+<div class="ojo">⚠️ <b>Lee el enunciado:</b> a veces el profe usa <b>27 letras (con Ñ)</b>: entonces Ñ = 14 y desde la O todo se corre uno (O = 15… Z = 26) y se trabaja “mod 27”. Y a veces dicen A = 1. Si el resultado sale raro, revisa esto primero.</div>
+
+<h4>Ejemplo completo: HOLA con César +3</h4>
+<div class="paso"><i>1</i><div><b>Palabra → números:</b> H=7, O=14, L=11, A=0.</div></div>
+<div class="paso"><i>2</i><div><b>La cuenta (sumar 3):</b> 7+3 = 10, 14+3 = 17, 11+3 = 14, 0+3 = 3.</div></div>
+<div class="paso"><i>3</i><div><b>“mod 26”:</b> si algún número pasara de 25, le resto 26 (doy la vuelta). Aquí ninguno pasa. Ejemplo de vuelta: Y = 24 → 24+3 = 27 → 27 − 26 = <b>1 = B</b>.</div></div>
+<div class="paso"><i>4</i><div><b>Números → palabra:</b> 10 = K, 17 = R, 14 = O, 3 = D → <b>KROD</b>.</div></div>
+<div class="paso"><i>5</i><div><b>Descifrar:</b> KROD → 10 17 14 3 → restar 3 → 7 14 11 0 → HOLA ✔. Si sale negativo (A−3 = −3), sumo 26: −3 + 26 = 23 = X.</div></div>
+
+<h3>3. Diccionario 2: la tabla ASCII (la de la computadora)</h3>
+<p>Cuando la computadora guarda texto, no usa el abecedario de clase: usa una tabla estándar que se llama <b>ASCII</b> (se lee “aski”, de 1963). Tiene 128 símbolos: letras mayúsculas, minúsculas, números, signos y espacio.</p>
+<table><tr><th>Grupo</th><th>Empieza en</th><th>Ejemplos</th></tr>
+<tr><td>Mayúsculas</td><td><b>A = 65</b></td><td>H = 72, O = 79, L = 76</td></tr>
+<tr><td>Minúsculas</td><td><b>a = 97</b></td><td>h = 104, o = 111, l = 108</td></tr>
+<tr><td>Dígitos</td><td><b>'0' = 48</b></td><td>'1' = 49 … '9' = 57</td></tr>
+<tr><td>Espacio</td><td><b>32</b></td><td>'{' = 123, '}' = 125, '_' = 95</td></tr></table>
+<p><b>Truco:</b> número ASCII de una mayúscula = 65 + su número de clase. H = 65 + 7 = <b>72</b>. Minúscula = 97 + número de clase: h = 97 + 7 = <b>104</b>. Fíjate: minúscula − mayúscula = <b>32 siempre</b>.</p>
+<p>En Python: <code>ord('H')</code> → 72 (letra → número) y <code>chr(72)</code> → 'H' (número → letra).</p>
+<p><b>¿Dónde se usa?</b> En todos los ejercicios de <b>bytes</b>: XOR, suma mod 256, hex, Base64, AES, Fernet. Por ejemplo, las banderas <code>crypto{...}</code> del 1er Parcial.</p>
+
+<h3>4. Binario: los números en “focos”</h3>
+<div class="cuento">🧒 Imagina <b>8 focos</b> en fila. Cada foco vale el doble que el de su derecha: <b>128, 64, 32, 16, 8, 4, 2, 1</b>. Para escribir un número, prendes los focos que sumen ese número. Prendido = 1, apagado = 0.</div>
+<h4>Ejemplo: convertir H = 72 a binario a mano</h4>
+<div class="paso"><i>1</i><div>¿Cabe 128 en 72? No → <b>0</b>.</div></div>
+<div class="paso"><i>2</i><div>¿Cabe 64? Sí → <b>1</b>. Me sobran 72 − 64 = 8.</div></div>
+<div class="paso"><i>3</i><div>¿Cabe 32 en 8? No → <b>0</b>. ¿16? No → <b>0</b>.</div></div>
+<div class="paso"><i>4</i><div>¿Cabe 8 en 8? Sí → <b>1</b>. Sobran 0.</div></div>
+<div class="paso"><i>5</i><div>4, 2, 1 → no hace falta → <b>0 0 0</b>.</div></div>
+<p>Resultado: <b>01001000</b> (64 + 8 = 72 ✔). Así: O = 79 = 64+8+4+2+1 = <b>01001111</b>; L = 76 = 64+8+4 = <b>01001100</b>; A = 65 = 64+1 = <b>01000001</b>.</p>
+<p><b>¿Por qué 8 focos?</b> Porque un <b>byte</b> = 8 bits. Con 8 focos el número más grande es 128+64+32+16+8+4+2+1 = <b>255</b>, por eso un byte va de <b>0 a 255</b> (256 valores) y por eso los ejercicios de bytes son “mod 256” y la fuerza bruta de 1 byte es de 256 claves.</p>
+<p><b>¿Por qué el binario importa?</b> Porque el XOR trabaja foco por foco: compara los dos bits de cada posición.</p>
+
+<h3>5. Hexadecimal: binario abreviado</h3>
+<p>Escribir 01001000 es largo y fácil de equivocarse. El <b>hexadecimal</b> (base 16) usa 16 símbolos: <b>0 1 2 3 4 5 6 7 8 9 a b c d e f</b> (a=10, b=11, c=12, d=13, e=14, f=15). Cada símbolo hex equivale exactamente a <b>4 bits</b>, así que un byte = <b>2 símbolos hex</b>.</p>
+<div class="paso"><i>1</i><div>H = 01001000 → la parto por la mitad: <b>0100 | 1000</b>.</div></div>
+<div class="paso"><i>2</i><div>0100 = 4 (foco del 4) y 1000 = 8 (foco del 8) → <b>48</b>.</div></div>
+<div class="paso"><i>3</i><div>Compruebo: 4·16 + 8 = 72 ✔.</div></div>
+<p>O = 0100 1111 → 4 y 15 → <b>4f</b>. L = 0100 1100 → 4 y 12 → <b>4c</b>. A = 0100 0001 → <b>41</b>. Entonces “HOLA” en hex es <b>484f4c41</b>.</p>
+<p>En Python: <code>"HOLA".encode().hex()</code> → '484f4c41' y <code>bytes.fromhex("484f4c41")</code> → b'HOLA'.</p>
+<div class="clave">💡 <b>¿Cómo reconocer hex en el examen?</b> Solo tiene 0-9 y a-f, y su largo es par. Ejemplo del 1er Parcial: <span class="mono">88979e95…</span> → es hex, cada par es un byte.</div>
+
+<h3>6. Base64: el disfraz para mandar bytes por correo</h3>
+<p>Muchos bytes no son letras que se puedan escribir (por ejemplo el 18 o el 200). Para poder copiarlos en un correo, un JSON o un examen impreso, se usa <b>Base64</b>: 64 símbolos “seguros”: A-Z (0-25), a-z (26-51), 0-9 (52-61), + (62) y / (63).</p>
+<h4>“HOLA” a Base64, a mano</h4>
+<div class="paso"><i>1</i><div>Bytes en binario, pegados: 01001000 01001111 01001100 01000001</div></div>
+<div class="paso"><i>2</i><div>Corto de <b>6 en 6</b> (porque 2⁶ = 64): 010010 | 000100 | 111101 | 001100 | 010000 | 01 → al último le faltan bits, relleno con ceros: <b>010000</b>.</div></div>
+<div class="paso"><i>3</i><div>Cada grupo es un número: 18, 4, 61, 12, 16, 16.</div></div>
+<div class="paso"><i>4</i><div>Busco en la tabla: 18 = <b>S</b>, 4 = <b>E</b>, 61 = <b>9</b>, 12 = <b>M</b>, 16 = <b>Q</b>, 16 = <b>Q</b>.</div></div>
+<div class="paso"><i>5</i><div>Base64 trabaja de 3 en 3 bytes. HOLA tiene 4 bytes → al último grupo le faltaron 2 bytes → pongo <b>==</b>. Resultado: <b>SE9MQQ==</b></div></div>
+<p>Pruébalo en el botón “🧩 Cómo sale el Base64” del traductor. En Python: <code>base64.b64encode(b"HOLA")</code> → b'SE9MQQ=='.</p>
+<div class="ojo">⚠️ Base64 y hex <b>NO son cifrado</b>: no tienen clave. Cualquiera los revierte. Son solo una forma de escribir los mismos bytes. En el examen son las “capas” que hay que quitar antes del verdadero cifrado.</div>
+
+<h3>7. La palabra entera como UN solo número</h3>
+<p>En los ejercicios de clase, RSA cifra <b>letra por letra</b>. En la vida real se juntan todos los bytes y se leen como un número gigante: HOLA → hex <b>484f4c41</b> → como un número en base 16 → <b>1 213 156 417</b>. Es igual que leer las cifras 4-8-4-f-4-c-4-1 como un solo número. En Python: <code>int.from_bytes(b"HOLA", "big")</code>. Para volver: <code>(1213156417).to_bytes(4, "big")</code> → b'HOLA'.</p>
+<p><b>¿Por qué?</b> Porque cifrar letra por letra es débil: la misma letra da siempre el mismo número, y con frecuencias se rompe. Un número grande que mezcla todo el mensaje no tiene ese problema.</p>
+
+<h3>8. Las 3 formas de transformar una palabra en otra (las del examen)</h3>
+<table><tr><th>Cifrado</th><th>Diccionario</th><th>La cuenta</th><th>HOLA se vuelve…</th><th>Para volver</th></tr>
+<tr><td>César k=3</td><td>clase (A=0)</td><td>(M + 3) mod 26</td><td><b>KROD</b></td><td>(C − 3) mod 26</td></tr>
+<tr><td>XOR k=32</td><td>ASCII (bytes)</td><td>M ⊕ 32</td><td><b>hola</b> (¡prende el foco del 32!)</td><td>⊕ 32 otra vez</td></tr>
+<tr><td>Suma mod 256, k=37</td><td>ASCII (bytes)</td><td>(M + 37) mod 256</td><td>bytes 6d 74 71 66 (en hex)</td><td>(C − 37) mod 256</td></tr>
+<tr><td>RSA e=53, n=143</td><td>clase (A=0)</td><td>M<sup>53</sup> mod 143</td><td><b>[24, 27, 33, 0]</b> (números)</td><td>C<sup>77</sup> mod 143</td></tr></table>
+<p><b>¿Por qué XOR con 32 vuelve minúscula?</b> H = 01<b>0</b>01000 y h = 01<b>1</b>01000: mira bien: la única diferencia es el foco que vale 32 (el tercero desde la izquierda). XOR con 32 = 00100000 da vuelta justo ese foco. Por eso mayúscula ⊕ 32 = minúscula y al revés.</p>
+<p><b>¿Por qué en RSA salen números y no letras?</b> Porque M<sup>53</sup> mod 143 puede dar cualquier número de 0 a 142, y solo hay 26 letras. Por eso el examen te da el cifrado como <b>lista de números</b> [163, 140, 215], y el último paso al descifrar es convertir el número (que sí será de 0 a 25) en letra.</p>
+
+<h3>9. Todo en Python (solo funciones de clase)</h3>
+<pre>alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+palabra = "HOLA"
+
+# Diccionario 1: lugar (A=0)
+numeros = []
+for letra in palabra:
+    numeros.append(alfabeto.index(letra))       # H -> 7
+print(numeros)                                  # [7, 14, 11, 0]
+
+# César +3 y de vuelta a letras
+cifrado = ""
+for n in numeros:
+    cifrado += alfabeto[(n + 3) % 26]
+print(cifrado)                                  # KROD
+
+# Diccionario 2: ASCII
+for letra in palabra:
+    print(letra, ord(letra), bin(ord(letra)), hex(ord(letra)))
+# H 72 0b1001000 0x48 ...
+
+# XOR con 32
+print("".join(chr(ord(l) ^ 32) for l in palabra))   # hola
+
+# RSA letra por letra (n=143, e=53, d=77)
+c = [pow(n, 53, 143) for n in numeros]           # [24, 27, 33, 0]
+print("".join(alfabeto[pow(x, 77, 143)] for x in c))  # HOLA</pre>
+
+<h3>10. Autoevaluación (hazlo en papel, luego abre)</h3>
+<details><summary>¿Qué número es la letra S en el abecedario de clase? ¿Y en ASCII?</summary><p>Antes de la S hay 18 letras → <b>S = 18</b>. ASCII: 65 + 18 = <b>83</b>.</p></details>
+<details><summary>Cifra “SOL” con César +5.</summary><p>S=18, O=14, L=11 → 23, 19, 16 → <b>XTQ</b>.</p></details>
+<details><summary>Descifra “B” con César +3 (usa mod 26).</summary><p>B = 1 → 1 − 3 = −2 → −2 + 26 = 24 → <b>Y</b>.</p></details>
+<details><summary>Pasa 99 a binario y a hex. ¿Qué letra es en ASCII?</summary><p>99 = 64 + 32 + 2 + 1 → <b>01100011</b> → 0110 | 0011 → <b>63</b> en hex → es la letra <b>'c'</b> (97 + 2). ¡Es la primera letra de “crypto{”!</p></details>
+<details><summary>Te dan el hex “4f4b”. ¿Qué palabra es?</summary><p>4f = 79 = O, 4b = 75 = K → <b>OK</b>.</p></details>
+<details><summary>En el Final, RSA descifró los números 11, 4, 24. ¿Qué palabra es?</summary><p>11 = L, 4 = E, 24 = Y → <b>LEY</b>.</p></details>
+</aside>
+</section>
+
 <section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Bytes, ASCII, hex y Base64">
   <h2><span class="tg">TEMA 1</span> Los disfraces de los datos 🎭: ASCII, hex y Base64</h2>
   <div class="row">

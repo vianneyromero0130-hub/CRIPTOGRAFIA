@@ -275,10 +275,10 @@ W.conv = el => {
 // ---------- traductor: palabra → números → otra palabra
 W.palabra = el => {
   const AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  el.innerHTML = `<div class="ctl">Escribe una palabra: <input class="w" value="HOLA" maxlength="12" style="width:9em">
+  el.innerHTML = `<div class="ctl">Escribe una palabra: <input type="text" class="w" value="HOLA" maxlength="12" style="width:9em">
     <span class="mut sm">👇 toca una letra para verla en cámara lenta</span></div>
     <div class="chips" style="display:flex;gap:.5em;flex-wrap:wrap;margin:.6vh 0"></div>
-    <div class="out det"></div>
+    <div class="out det" style="font-family:inherit;word-break:normal;overflow-wrap:normal"></div>
     <div class="ctl" style="margin-top:.8vh"><b>Ver:</b>
       <button class="b sel" data-v="tabla">📋 Tabla de toda la palabra</button>
       <button class="b" data-v="b64">🧩 Cómo sale el Base64</button>
