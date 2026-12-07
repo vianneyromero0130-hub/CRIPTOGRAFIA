@@ -21,7 +21,7 @@
     <button class="b gr" data-go="s-mapa">▶ Empezar desde cero</button>
     <button class="b or" data-go="s-receta">🚨 Ir directo a “cómo resolver el examen”</button>
   </div>
-  <p class="mut sm" style="margin-top:2vh">Usa <span class="kbd">→</span> <span class="kbd">←</span> para avanzar · <span class="kbd">M</span> para el índice · cada cuadro con botones es un ejercicio: ¡tócalo!</p>
+  <p class="mut sm" style="margin-top:2vh">Usa <span class="kbd">→</span> <span class="kbd">←</span> para avanzar · <span class="kbd">M</span> para el índice · <span class="kbd">N</span> o el botón <b class="ye">📖 Nota</b> (cuando brilla en amarillo) abre una explicación larga, paso a paso · cada cuadro con botones es un ejercicio: ¡tócalo!</p>
 </section>
 
 <section class="slide" id="s-mapa" data-tema="Inicio" data-title="Mapa y plan para hoy">
@@ -111,6 +111,94 @@
       <div class="card why"><div class="ttl">🤔 ¿Y por qué no usar solo uno?</div><p>En la vida real se usan <b>los dos juntos</b> (“híbrido”, así funciona HTTPS/TLS): el asimétrico manda una clave AES en secreto, y después todo el chat va con AES porque es rapidísimo.</p></div>
     </div>
   </div>
+<aside class="nota">
+<h3>1. Primero, el PROBLEMA que todo esto quiere resolver</h3>
+<p>Antes de hablar de llaves, piensa en esto: tú (Alice) quieres mandarle un secreto a tu amigo Bob. Entre ustedes hay un <b>cartero chismoso</b> (Eva) que puede abrir y leer todo lo que pasa por sus manos. Eva representa a cualquiera en internet: el dueño del WiFi del café, tu proveedor de internet, un hacker en la misma red.</p>
+<p>La solución obvia es meter el secreto en una <b>caja con candado</b>. Eva puede ver la caja, pero no abrirla. Perfecto… pero aparece una pregunta muy importante:</p>
+<div class="clave">🤔 <b>¿Cómo le hago llegar a Bob la llave para abrir la caja, si el único camino que tengo es el cartero chismoso?</b><br>Si le mando la llave por el cartero, Eva hace una copia, y después abre todas las cajas. Este es el famoso <b>“problema de la distribución de claves”</b>. Toda la criptografía asimétrica existe para resolver ESTE problema.</div>
+
+<h3>2. Simétrico: UNA llave, con copias</h3>
+<div class="cuento">🧒 <b>El cuento:</b> Tú y Bob van juntos a la ferretería y sacan <b>dos copias de la misma llave</b>. Cada uno se queda con una. Ahora, cuando quieres mandarle algo, cierras la caja con tu copia y Bob la abre con la suya. Se llama <b>simétrico</b> porque los dos lados son iguales: la misma llave cierra y abre (simétrico = “igual de los dos lados”, como un espejo).</div>
+<div class="paso"><i>1</i><div>Alice y Bob se ponen de acuerdo en una clave secreta K (por ejemplo, una clave AES de 128 bits).</div></div>
+<div class="paso"><i>2</i><div>Alice cifra: <b>C = E(K, mensaje)</b>. La “E” es “encrypt” = cifrar.</div></div>
+<div class="paso"><i>3</i><div>Manda C por internet. Eva lo ve, pero es basura para ella porque no tiene K.</div></div>
+<div class="paso"><i>4</i><div>Bob descifra con <b>la misma K</b>: <b>mensaje = D(K, C)</b>. La “D” es “decrypt” = descifrar.</div></div>
+<h4>✅ Lo bueno</h4>
+<p>Es <b>rapidísimo</b>. AES cifra gigas de datos por segundo; por eso se usa para películas, discos duros completos, VPN, todo lo grande.</p>
+<h4>❌ Lo malo (dos problemas)</h4>
+<p><b>Problema 1 — pasar la llave:</b> en el paso 1, ¿cómo se pusieron de acuerdo en K sin que Eva la viera? Si tienen que verse en persona, no sirve para comprar en Amazon con alguien que nunca viste.</p>
+<p><b>Problema 2 — demasiadas llaves:</b> cada <b>pareja</b> de personas necesita su propia llave (si no, el tercero leería lo de los otros dos). La fórmula es <b>n(n−1)/2</b>:</p>
+<table><tr><th>Personas (n)</th><th>Llaves simétricas n(n−1)/2</th><th>Con asimétrico (2 por persona)</th></tr>
+<tr><td>3</td><td>3</td><td>6 (3 pares)</td></tr>
+<tr><td>10</td><td>45</td><td>20 (10 pares)</td></tr>
+<tr><td>100</td><td><b>4 950</b></td><td>200 (100 pares)</td></tr>
+<tr><td>1000</td><td><b>499 500</b></td><td>2000 (1000 pares)</td></tr></table>
+<p><b>¿Por qué n(n−1)/2?</b> Cada una de las n personas necesita llave con las otras n−1 → n·(n−1). Pero así cuentas dos veces cada pareja (la llave Ana-Beto es la misma que Beto-Ana), por eso divides entre 2. Juega con el cuadrito de la diapositiva para verlo.</p>
+
+<h3>3. Asimétrico: DOS llaves distintas que trabajan en equipo</h3>
+<div class="cuento">🧒 <b>El cuento del candado abierto:</b> Bob va a la ferretería y compra <b>100 candados iguales</b>, pero solo <b>una llave</b> que los abre. Los candados los deja <b>abiertos</b> en una caja en la puerta de su casa con un cartel: “sírvase uno”. La llave la guarda en su bolsillo y nunca la presta.<br><br>
+Ahora tú quieres mandarle un secreto: tomas uno de sus candados abiertos, metes tu carta en la caja y haces <b>“clic”</b>. ¡Listo! Ni siquiera tú puedes volver a abrirla. Se la mandas por el cartero chismoso. Eva ve la caja… pero no tiene la llave. Solo Bob la abre.<br><br>
+👉 El <b>candado abierto</b> es la <b>clave PÚBLICA</b>: se la puedes dar a todo el mundo, hasta a Eva, no pasa nada, porque <b>un candado solo sirve para cerrar</b>.<br>
+👉 La <b>llave del bolsillo</b> es la <b>clave PRIVADA</b>: solo Bob la tiene y es la única que <b>abre</b>.</div>
+<p><b>¿Viste lo genial?</b> ¡Nunca hubo que mandar ninguna llave secreta por el cartero! El problema del punto 1 desapareció. Se llama <b>asimétrico</b> porque los lados son <b>distintos</b>: una llave cierra y OTRA abre.</p>
+
+<h4>Paso a paso, como lo haría una computadora</h4>
+<div class="paso"><i>1</i><div><b>Bob genera un PAR de claves</b> que nacen juntas, como gemelos: la pública y la privada. Están relacionadas matemáticamente (en RSA: la pública es (e, n) y la privada es (d, n)).</div></div>
+<div class="paso"><i>2</i><div><b>Bob publica su clave pública</b>: en su página web, en un certificado, en un directorio… a todo el mundo.</div></div>
+<div class="paso"><i>3</i><div><b>Alice toma la pública de Bob y cifra</b> su mensaje con ella.</div></div>
+<div class="paso"><i>4</i><div>El cifrado viaja. Eva lo ve <b>y también tiene la clave pública</b> (¡es pública!). Pero con la pública <b>no se puede deshacer</b>: el candado no abre candados.</div></div>
+<div class="paso"><i>5</i><div><b>Bob descifra con su clave privada</b>. Solo él la tiene → solo él lo lee.</div></div>
+
+<h4>🔢 Ejemplo con números de verdad (RSA de juguete, el mismo de tu Final)</h4>
+<p>Bob eligió p = 11 y q = 13 → n = 143. Su <b>pública</b> es <b>(e = 53, n = 143)</b> y su <b>privada</b> es <b>(d = 77, n = 143)</b>.</p>
+<div class="paso"><i>1</i><div>Alice quiere mandar la letra <b>C</b>. Con A=0, B=1, C=2 → el mensaje es <b>2</b>.</div></div>
+<div class="paso"><i>2</i><div>Alice cifra con la <b>pública</b>: 2<sup>53</sup> mod 143 = <b>19</b>. Manda “19”.</div></div>
+<div class="paso"><i>3</i><div>Eva ve “19” y tiene la pública (53). Si prueba “cifrar de nuevo”: 19<sup>53</sup> mod 143 = <b>28</b>. ¡Basura! La pública no deshace lo que hizo la pública.</div></div>
+<div class="paso"><i>4</i><div>Bob usa su <b>privada</b>: 19<sup>77</sup> mod 143 = <b>2</b> → ¡la letra C! 🎉</div></div>
+<p>¿Por qué 77 deshace a 53? Porque 53 · 77 = 4081 = 34·120 + 1, es decir, <b>d es el inverso de e módulo φ(n) = 120</b>. Elevar a 53 y luego a 77 es como elevar a 4081, y por el teorema de Euler eso deja el número igual. Esto lo ves a fondo en el Tema 3 (diapositiva “RSA: cómo funciona”).</p>
+
+<h3>4. “Pero si las dos claves están relacionadas… ¿Eva no puede sacar la privada a partir de la pública?”</h3>
+<p>¡Excelente pregunta! Esa es justo la pregunta del millón. La respuesta es: <b>en teoría sí, en la práctica NO</b>, porque está hecho con una <b>operación de un solo sentido</b> (una “trampa matemática”):</p>
+<div class="cuento">🧒 Mezclar pintura amarilla y azul para hacer verde es facilísimo. Pero si te doy un balde de verde y te digo “sepárame el amarillo y el azul”… imposible. RSA usa la misma idea: <b>multiplicar dos primos</b> (11 × 13 = 143) es fácil; <b>separar</b> 143 en 11 × 13 es fácil solo porque el número es chiquito. Con primos de 300 cifras cada uno, todas las computadoras del mundo juntas tardarían miles de años.</div>
+<p>Para sacar d, Eva necesita φ(n) = (p−1)(q−1), y para eso necesita p y q. Bob sí los conoce (él los eligió), Eva solo ve n. <b>Esa diferencia de información es todo el secreto.</b></p>
+
+<h3>5. Entonces, ¿por qué no usar SIEMPRE asimétrico y olvidarnos del simétrico?</h3>
+<p>Porque el asimétrico es <b>lentísimo</b>: hace potencias de números de 600 cifras. Es <b>cientos o miles de veces más lento</b> que AES. Y además solo puede cifrar cosas pequeñas (un mensaje menor que n). Cifrar una película con RSA sería como mudarte de casa llevando las cosas una por una en el bolsillo.</p>
+<p>Y tampoco al revés (solo simétrico), por el problema de pasar la llave.</p>
+
+<h3>6. La solución real: usar los DOS juntos (cifrado híbrido)</h3>
+<p>Es lo que pasa cada vez que entras a una página con <b>https://</b> y ves el candadito 🔒:</p>
+<div class="paso"><i>1</i><div>Tu navegador recibe la <b>clave pública</b> del banco (viene en su certificado).</div></div>
+<div class="paso"><i>2</i><div>Tu navegador inventa una <b>clave AES</b> al azar, solo para esta visita (clave de sesión).</div></div>
+<div class="paso"><i>3</i><div>La <b>cifra con la pública del banco</b> y se la manda. Es pequeñita (32 bytes), así que lo lento del asimétrico no importa.</div></div>
+<div class="paso"><i>4</i><div>El banco la descifra con su <b>privada</b>. ¡Ahora los dos tienen la misma clave AES y Eva no!</div></div>
+<div class="paso"><i>5</i><div>Todo lo demás (páginas, fotos, tu saldo) va cifrado con <b>AES</b>, que es rapidísimo.</div></div>
+<div class="clave">💡 <b>Resumen en una frase:</b> el asimétrico sirve para <b>pasar la llave</b> (y para firmar); el simétrico sirve para <b>cifrar los datos</b>. (Hoy en TLS 1.3 el paso 3 se hace con Diffie-Hellman en vez de cifrar con RSA, pero la idea es la misma: asimétrico para acordar la llave, simétrico para el resto).</div>
+
+<h3>7. Comparación final (para estudiar)</h3>
+<table><tr><th></th><th>🔑🔑 Simétrico</th><th>🔓🔑 Asimétrico</th></tr>
+<tr><td>Llaves</td><td>1 sola, compartida</td><td>2: pública (se reparte) + privada (secreta)</td></tr>
+<tr><td>Quién cifra</td><td>cualquiera de los dos con K</td><td>cualquiera, con la PÚBLICA del destinatario</td></tr>
+<tr><td>Quién descifra</td><td>cualquiera de los dos con K</td><td>solo el dueño, con su PRIVADA</td></tr>
+<tr><td>Velocidad</td><td>muy rápido</td><td>muy lento</td></tr>
+<tr><td>Problema</td><td>pasar la llave · n(n−1)/2 llaves</td><td>lento · hay que confiar en que la pública es de verdad de Bob (certificados)</td></tr>
+<tr><td>Ejemplos</td><td>DES, 3DES, AES, RC4, ChaCha20</td><td>RSA, Diffie-Hellman, DSA, ElGamal, curvas elípticas</td></tr>
+<tr><td>Uso típico</td><td>cifrar datos grandes, VPN, discos</td><td>intercambiar claves, firmas digitales</td></tr>
+<tr><td>Tamaño seguro</td><td>≥ 128 bits</td><td>≥ 2048 bits</td></tr></table>
+
+<h3>8. Confusiones típicas (¡cuidado en el examen!)</h3>
+<div class="ojo">❌ “La clave pública es peligrosa porque cualquiera la ve.” → <b>No.</b> Está hecha para que todos la vean. Lo único que se puede hacer con ella es cerrar candados (cifrar para el dueño) o verificar firmas.</div>
+<div class="ojo">❌ “Cifro con MI pública para mandarle algo a Bob.” → <b>No.</b> Para que lo lea Bob se usa la pública <b>de Bob</b>. Si usas la tuya, solo tú podrías abrirlo.</div>
+<div class="ojo">❌ “Con la clave pública también se descifra lo que se cifró con la pública.” → <b>No.</b> Lo que cierra una, lo abre la OTRA. Siempre en pareja.</div>
+<div class="ojo">❌ “Asimétrico es mejor que simétrico.” → <b>No hay uno mejor:</b> resuelven cosas distintas y se usan juntos.</div>
+
+<h3>9. Autoevaluación (piensa y luego abre la respuesta)</h3>
+<details><summary>¿Para qué sirve la clave pública?</summary><p>Para que <b>cualquiera</b> pueda cifrarme mensajes (que solo yo abriré) y para que cualquiera pueda <b>verificar</b> mis firmas. No sirve para descifrar.</p></details>
+<details><summary>¿Para qué sirve la clave privada?</summary><p>Para <b>descifrar</b> lo que me mandaron cifrado con mi pública y para <b>firmar</b> (probar que fui yo). Nunca se comparte.</p></details>
+<details><summary>Si me roban la clave privada, ¿qué pasa y qué hago?</summary><p>El ladrón puede leer todo lo que me manden y firmar haciéndose pasar por mí. Hay que <b>generar un par nuevo</b>, publicar la nueva pública y avisar que la vieja ya no vale (revocar el certificado).</p></details>
+<details><summary>Una empresa de 50 empleados quiere que cada par hable en secreto. ¿Cuántas llaves simétricas? ¿Y con asimétrico?</summary><p>Simétrico: 50·49/2 = <b>1225</b> llaves. Asimétrico: <b>50 pares</b> (100 claves): cada uno su pública y su privada.</p></details>
+<details><summary>¿Por qué HTTPS no cifra todo con RSA?</summary><p>Porque RSA es muy lento y solo cifra cosas pequeñas. Se usa para pasar una clave AES y luego todo va con AES (cifrado híbrido).</p></details>
+</aside>
 </section>
 
 <section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Pública/privada: confidencialidad y autenticación">
@@ -127,6 +215,55 @@
     <div class="col card"><div class="ttl">📏 Tamaños de clave (dato de examen)</div><table><tr><th></th><th>Simétrico</th><th>Asimétrico</th></tr><tr><td>Rango</td><td>112 – 256 bits</td><td>512 – 4096 bits</td></tr><tr><td>Seguro</td><td><b>≥ 128 bits</b></td><td><b>≥ 2048 bits</b> (≤1024 insuficiente)</td></tr></table></div>
     <div class="col card"><div class="ttl">🌐 Protocolos que usan asimétrico</div><p><b>IKE</b> (VPN con IPsec) · <b>SSL/TLS</b> (el candadito de las páginas https) · <b>SSH</b> (entrar a un servidor a distancia).</p><p class="mut sm">Si la clave privada se roba → hay que generar un par nuevo.</p></div>
   </div>
+<aside class="nota">
+<h3>1. La regla de oro (apréndela de memoria)</h3>
+<div class="clave"><b>Lo que cierra una llave, lo abre SOLO la otra.</b><br>Si cierro con la pública → abre solo la privada.<br>Si cierro con la privada → abre solo la pública.</div>
+<p>Las dos claves son un <b>equipo</b>: siempre trabajan en pareja, nunca solas. Lo que cambia es <b>cuál usas primero</b>, y eso depende de <b>lo que quieres lograr</b>. Hay dos cosas distintas que se pueden querer:</p>
+<table><tr><th>Quiero…</th><th>Cierro con…</th><th>Abre con…</th><th>Se llama</th></tr>
+<tr><td>que <b>solo Bob</b> pueda leerlo</td><td>la <b>pública de Bob</b></td><td>la <b>privada de Bob</b></td><td>🙈 Confidencialidad</td></tr>
+<tr><td>que todos sepan que <b>lo escribí yo</b></td><td><b>mi privada</b></td><td><b>mi pública</b></td><td>🪪 Autenticación / firma</td></tr></table>
+
+<h3>2. Caso A — Confidencialidad: “que solo Bob lo lea”</h3>
+<div class="cuento">🧒 <b>El buzón de la casa de Bob.</b> El buzón tiene una ranura: <b>cualquiera</b> puede meter cartas por la ranura (eso es la clave pública: abierta para todos). Pero para <b>sacar</b> las cartas hace falta la llavecita del buzón, y esa solo la tiene Bob (clave privada). Aunque tú misma metiste la carta, ya no la puedes sacar. Solo Bob.</div>
+<div class="paso"><i>1</i><div><b>Alice pide la clave pública de Bob.</b> Se la puede pedir a él, bajarla de su web o de un certificado. No importa que Eva la vea.</div></div>
+<div class="paso"><i>2</i><div><b>Alice cifra con la pública de Bob.</b> En RSA de juguete (pública de Bob = 53, n = 143): la letra H = 7 → 7<sup>53</sup> mod 143 = <b>24</b>.</div></div>
+<div class="paso"><i>3</i><div><b>Manda 24.</b> Eva lo ve. Tiene la pública, pero lo que cerró la pública no lo abre la pública.</div></div>
+<div class="paso"><i>4</i><div><b>Bob descifra con su privada</b> (d = 77): 24<sup>77</sup> mod 143 = <b>7</b> = H ✔.</div></div>
+<p><b>¿Por qué se logra confidencialidad?</b> Porque la única llave capaz de abrir está en el bolsillo de Bob. Nadie más en el mundo puede leerlo.</p>
+<p><b>¿Qué NO se logra?</b> Bob no sabe <b>quién</b> se lo mandó: ¡cualquiera tiene su pública! Eva también podría haberle mandado un mensaje diciendo “soy Alice”. Para eso está el caso B.</p>
+
+<h3>3. Caso B — Autenticación: “probar que fui yo”</h3>
+<div class="cuento">🧒 <b>El sello de cera del rey.</b> Antiguamente el rey cerraba sus cartas con un sello de cera con su escudo. El anillo para hacer el sello lo tenía <b>solo el rey</b> (clave privada). Pero <b>todo el reino</b> conocía cómo se ve el escudo (clave pública) y podía comprobar: “sí, este sello es del rey”. Nadie más podía hacer ese sello.</div>
+<div class="paso"><i>1</i><div><b>Alice “cifra” (firma) con SU privada.</b> En números (usamos un par de juguete de Alice: privada 77, pública 53, n = 143): el mensaje 2 → 2<sup>77</sup> mod 143 = <b>84</b>. El 84 es la <b>firma</b>.</div></div>
+<div class="paso"><i>2</i><div>Manda el mensaje (2) y la firma (84).</div></div>
+<div class="paso"><i>3</i><div><b>Cualquiera verifica con la PÚBLICA de Alice</b>: 84<sup>53</sup> mod 143 = <b>2</b>. ¡Coincide con el mensaje! ✔</div></div>
+<div class="paso"><i>4</i><div><b>Conclusión:</b> si la pública de Alice “abrió” bien la firma, entonces la firma tuvo que hacerla la privada de Alice (lo que abre la pública, solo lo cierra la privada). Y la privada solo la tiene Alice → <b>fue Alice</b>. Además, si alguien cambió el mensaje en el camino, la verificación ya no coincide → también da <b>integridad</b>.</div></div>
+<div class="ojo">⚠️ <b>Ojo: aquí NO hay secreto.</b> Cualquiera tiene la pública de Alice, así que cualquiera puede “abrir” la firma. La firma no esconde nada: <b>prueba quién lo escribió</b>. Por eso es autenticación, no confidencialidad.</div>
+<p><b>Detalle real:</b> en la práctica no se firma el mensaje entero (sería lento), sino su <b>hash</b> (su huella digital, Tema 5). Se firma el hash con la privada y quien recibe recalcula el hash y lo compara.</p>
+<p><b>¿Y el no repudio?</b> Como la privada la tiene SOLO Alice, ella no puede decir después “yo no lo mandé”. Esa es la diferencia con HMAC (simétrico): allí la clave la tienen los dos, así que cualquiera pudo hacer el sello.</p>
+
+<h3>4. ¿Y si quiero las DOS cosas a la vez?</h3>
+<p>Se combinan: Alice primero <b>firma con su privada</b> (prueba que fue ella) y luego <b>cifra con la pública de Bob</b> (solo Bob lo lee). Bob hace lo contrario: <b>descifra con su privada</b> y <b>verifica con la pública de Alice</b>. Cuatro llaves en juego, cada una con su trabajo.</p>
+
+<h3>5. Truco para no confundirte nunca</h3>
+<div class="clave">🔐 Pregúntate: <b>“¿Quién tiene que poder hacer el ÚLTIMO paso?”</b><br>
+• Si solo Bob debe poder abrir → el último paso usa algo que solo Bob tiene → su <b>privada</b> abre → entonces se cerró con su <b>pública</b>.<br>
+• Si todos deben poder comprobar → el último paso usa algo que todos tienen → una <b>pública</b> abre → entonces se cerró con una <b>privada</b>, y el dueño de esa privada es el autor.</div>
+
+<h3>6. Las otras dos tarjetas de la diapositiva</h3>
+<h4>📏 Tamaños de clave: ¿por qué 2048 bits en asimétrico y solo 128 en simétrico?</h4>
+<p>Para romper AES-128 no hay atajo: hay que probar las 2<sup>128</sup> llaves una por una (fuerza bruta). Pero para romper RSA no hace falta probar todas las claves: basta con <b>factorizar n</b>, y existen métodos de factorización bastante más inteligentes que probar todo. Por eso RSA necesita números mucho más grandes para ser igual de seguro: <b>RSA-2048 ≈ 112 bits de seguridad</b>, RSA-3072 ≈ AES-128. Hoy 1024 bits ya se considera insuficiente.</p>
+<h4>🌐 Protocolos</h4>
+<p><b>SSL/TLS</b>: el candado 🔒 de las páginas https (el navegador usa la pública del sitio para acordar una clave AES). <b>SSH</b>: entrar a un servidor a distancia; tu computadora prueba quién eres con tu privada. <b>IKE</b>: el protocolo que arma las VPN con IPsec; usa Diffie-Hellman para acordar claves. En los tres: asimétrico para presentarse y acordar la llave, simétrico para los datos.</p>
+<h4>🚨 Si roban la privada</h4>
+<p>El ladrón puede leer lo que te manden y firmar como tú. No sirve “cambiar la contraseña”: hay que generar un <b>par nuevo</b> y avisar a todos que la pública vieja ya no vale (revocar el certificado).</p>
+
+<h3>7. Autoevaluación</h3>
+<details><summary>Quiero mandarle mis notas del examen a la profe y que nadie más las vea. ¿Con qué cifro?</summary><p>Con la <b>pública de la profe</b>. Ella descifra con su privada.</p></details>
+<details><summary>El banco quiere que todos sepan que un comunicado es auténtico. ¿Con qué lo firma?</summary><p>Con la <b>privada del banco</b>. Todos verifican con la pública del banco.</p></details>
+<details><summary>¿Una firma digital esconde el mensaje?</summary><p><b>No.</b> Cualquiera con la pública la verifica. Da autenticidad, integridad y no repudio, pero no confidencialidad.</p></details>
+<details><summary>Eva intercepta un mensaje cifrado con la pública de Bob y tiene esa misma pública. ¿Puede leerlo?</summary><p><b>No.</b> Lo cerrado con la pública solo lo abre la privada, y esa la tiene solo Bob.</p></details>
+</aside>
 </section>
 
 <section class="slide T1" data-tema="Tema 1 · Fundamentos" data-title="Bloques, flujo y algoritmos">
@@ -1076,8 +1213,10 @@ print(texto)                                 <span class="c"># LEY</span></pre>
   <button id="bPrev">◀</button><span class="cnt" id="cnt"></span><button id="bNext">▶</button>
   <div class="prog"><i id="prog"></i></div>
   <span class="tema" id="tema"></span>
+  <button id="bNota">📖 Nota</button>
   <button id="bFull">⛶</button>
 </div>
+<div id="nota"><div class="cab"><b>📖 Nota</b><button>✕ Cerrar (Esc)</button></div><div class="cuerpo"></div></div>
 <div id="menu"><h2>📚 Índice (toca para ir) <button class="b" onclick="document.getElementById('menu').classList.remove('on')">✕ Cerrar</button></h2><div id="menuList"></div></div>
 
 <script src="js/cripto.js"></script>

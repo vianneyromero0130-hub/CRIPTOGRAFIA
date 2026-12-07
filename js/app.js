@@ -19,6 +19,22 @@ function go(i) {
   $('#prog').style.width = (100 * (cur + 1) / slides.length) + '%';
   $('#tema').textContent = slides[cur].dataset.tema || '';
   try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) { }
+  if (typeof updNota === 'function') updNota();
+}
+/* ---- Notas: explicación larga de la diapositiva (botón 📖 o tecla N) ---- */
+function notaDe(s) { return s.querySelector('aside.nota'); }
+function updNota() {
+  const b = $('#bNota'), p = $('#nota'), n = notaDe(slides[cur]);
+  if (!b || !p) return;
+  b.classList.toggle('has', !!n);
+  b.title = n ? 'Esta diapositiva tiene una explicación larga (tecla N)' : 'Esta diapositiva no tiene nota';
+  if (n) { $('.cuerpo', p).innerHTML = n.innerHTML; $('.cab b', p).textContent = '📖 Nota: ' + (slides[cur].dataset.title || ''); p.scrollTop = 0; }
+  else p.classList.remove('on');
+  b.classList.toggle('abierta', p.classList.contains('on'));
+}
+function toggleNota() {
+  const p = $('#nota'); if (!notaDe(slides[cur])) return;
+  p.classList.toggle('on'); updNota();
 }
 $('#bPrev').onclick = () => go(cur - 1);
 $('#bNext').onclick = () => go(cur + 1);
@@ -30,8 +46,11 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
   else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
   else if (e.key.toLowerCase() === 'm') $('#menu').classList.toggle('on');
-  else if (e.key === 'Escape') $('#menu').classList.remove('on');
+  else if (e.key.toLowerCase() === 'n') toggleNota();
+  else if (e.key === 'Escape') { $('#menu').classList.remove('on'); $('#nota').classList.remove('on'); updNota(); }
 });
+$('#bNota').onclick = toggleNota;
+$('#nota .cab button').onclick = () => { $('#nota').classList.remove('on'); updNota(); };
 (function buildMenu() {
   const box = $('#menuList'); let tema = null, grid = null;
   slides.forEach((s, i) => {
@@ -251,6 +270,107 @@ W.conv = el => {
     t.innerHTML = '<table class="tgrid"><tr><th>carácter</th>' + bb.map(x => `<td>${esc(vis([x]))}</td>`).join('') + '</tr><tr><th>decimal</th>' + bb.map(x => `<td>${x}</td>`).join('') + '</tr><tr><th>hex</th>' + bb.map(x => `<td>${x.toString(16).padStart(2, '0')}</td>`).join('') + '</tr><tr><th>bits</th>' + bb.map(x => `<td style="font-size:.8em">${x.toString(2).padStart(8, '0')}</td>`).join('') + '</tr></table>' + (b.length > 12 ? '<span class="mut sm">(muestro los primeros 12 bytes)</span>' : '');
   };
   s.onchange = upd; i.oninput = upd; upd();
+};
+
+// ---------- traductor: palabra → números → otra palabra
+W.palabra = el => {
+  const AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  el.innerHTML = `<div class="ctl">Escribe una palabra: <input class="w" value="HOLA" maxlength="12" style="width:9em">
+    <span class="mut sm">👇 toca una letra para verla en cámara lenta</span></div>
+    <div class="chips" style="display:flex;gap:.5em;flex-wrap:wrap;margin:.6vh 0"></div>
+    <div class="out det"></div>
+    <div class="ctl" style="margin-top:.8vh"><b>Ver:</b>
+      <button class="b sel" data-v="tabla">📋 Tabla de toda la palabra</button>
+      <button class="b" data-v="b64">🧩 Cómo sale el Base64</button>
+      <button class="b" data-v="num">🔢 La palabra como UN número</button>
+      <button class="b or" data-v="tr">🔐 Convertirla en otra palabra</button></div>
+    <div class="out vista" style="margin-top:.6vh;overflow-x:auto"></div>`;
+  const inp = $('input', el), chips = $('.chips', el), det = $('.det', el), vista = $('.vista', el);
+  let sel = 0, modo = 'tabla', tmode = 'c', k = 3;
+  const bits8 = x => x.toString(2).padStart(8, '0');
+  const pos = ch => AB.indexOf(ch.toUpperCase());
+  function detalle(ch) {
+    const p = pos(ch), code = ch.codePointAt(0);
+    let h = `<div style="font-size:1.05em">🔎 La letra <b class="ye" style="font-size:1.4em">${esc(ch)}</b></div>`;
+    // diccionario 1
+    h += `<p style="margin:.6em 0 .2em"><b>Diccionario 1 · el abecedario de clase (A = 0):</b> cuento desde la A empezando en 0.</p><div class="cells" style="flex-wrap:wrap">` +
+      AB.split('').map((c, i) => `<div class="cell ${i === p ? 'hl' : (p >= 0 && i < p ? 'hl2' : 'dim')}" style="min-width:1.9em">${c}<small>${i}</small></div>`).join('') + '</div>';
+    h += p >= 0 ? `<p>👉 ${esc(ch.toUpperCase())} está en el lugar <b class="ye">${p}</b> (antes de ella hay ${p} letras: ${AB.slice(0, p).split('').join(' ') || 'ninguna'}). Este número se usa en César, afín, Vigenère, congruencias y <b>RSA del examen</b>.</p>`
+      : `<p>👉 “${esc(ch)}” no está en el abecedario de 26 letras (si es Ñ, en el alfabeto de 27 va en el lugar 14 y todas las letras desde la O se corren uno).</p>`;
+    // diccionario 2
+    if (code < 128) {
+      const may = code >= 65 && code <= 90, min = code >= 97 && code <= 122;
+      h += `<p style="margin:.8em 0 .2em"><b>Diccionario 2 · la tabla ASCII (la que usa la computadora):</b> <code>ord('${esc(ch)}')</code> = <b class="ye">${code}</b></p>`;
+      if (may) h += `<p>¿Por qué ${code}? Las mayúsculas empiezan en <b>A = 65</b>, entonces ${ch} = 65 + ${code - 65} = ${code}.</p>`;
+      if (min) h += `<p>¿Por qué ${code}? Las minúsculas empiezan en <b>a = 97</b>, entonces ${ch} = 97 + ${code - 97} = ${code}. (¡La minúscula es siempre 32 más que la mayúscula!)</p>`;
+      // binario
+      const b = bits8(code), vals = [128, 64, 32, 16, 8, 4, 2, 1];
+      h += `<p style="margin:.8em 0 .2em"><b>En binario (8 focos, cada uno vale el doble que el de su derecha):</b></p><table class="tgrid"><tr><th>vale</th>${vals.map(v => `<td>${v}</td>`).join('')}</tr><tr><th>foco</th>${b.split('').map(x => `<td class="${x === '1' ? 'hl' : ''}">${x === '1' ? '💡1' : '0'}</td>`).join('')}</tr></table>`;
+      const on = vals.filter((v, i) => b[i] === '1');
+      h += `<p>Prendo los focos que suman ${code}: <b>${on.join(' + ')} = ${code}</b> → <b class="ye">${b}</b></p>`;
+      // hex
+      const n1 = b.slice(0, 4), n2 = b.slice(4), d1 = parseInt(n1, 2), d2 = parseInt(n2, 2);
+      h += `<p style="margin:.8em 0 .2em"><b>En hexadecimal:</b> parto los 8 bits en dos mitades de 4 y cada mitad es UN símbolo (0-9 y a-f, porque 10=a, 11=b, 12=c, 13=d, 14=e, 15=f):</p><p class="mono"><b>${n1}</b> | <b>${n2}</b> → ${d1} | ${d2} → <b class="ye">${d1.toString(16)}${d2.toString(16)}</b> &nbsp; (comprobación: ${d1}·16 + ${d2} = ${d1 * 16 + d2})</p>`;
+    } else {
+      const bs = strToBytes(ch);
+      h += `<p style="margin:.8em 0 .2em"><b>Diccionario 2:</b> “${esc(ch)}” no está en ASCII (que llega solo hasta 127). En UTF-8 se guarda con <b>${bs.length} bytes</b>: ${bs.join(', ')} → hex <b class="ye">${bytesToHex(bs)}</b>. Por eso el profe suele quitar tildes y Ñ.</p>`;
+    }
+    return h;
+  }
+  function vistaHTML(w) {
+    const bytes = strToBytes(w);
+    if (modo === 'tabla') {
+      const chs = Array.from(w);
+      return '<table class="tgrid"><tr><th>letra</th>' + chs.map(c => `<td><b>${esc(c)}</b></td>`).join('') + '</tr><tr><th>lugar A=0</th>' + chs.map(c => `<td>${pos(c) >= 0 ? pos(c) : '—'}</td>`).join('') + '</tr><tr><th>ASCII (ord)</th>' + chs.map(c => `<td>${c.codePointAt(0)}</td>`).join('') + '</tr><tr><th>binario</th>' + chs.map(c => `<td style="font-size:.8em">${c.codePointAt(0) < 256 ? bits8(c.codePointAt(0)) : '…'}</td>`).join('') + '</tr><tr><th>hex</th>' + chs.map(c => `<td>${c.codePointAt(0) < 256 ? c.codePointAt(0).toString(16).padStart(2, '0') : '…'}</td>`).join('') + `</tr></table><p>Toda la palabra en hex (pegando los pares): <b class="ye">${bytesToHex(bytes)}</b> · en Base64: <b class="ye">${bytesToB64(bytes)}</b></p><p class="mut sm">Fíjate: “lugar A=0” y “ASCII” son <b>dos diccionarios distintos</b>. En los ejercicios de letras (César, RSA del examen) se usa el lugar; en los de bytes (XOR, hex, Base64) se usa ASCII.</p>`;
+    }
+    if (modo === 'b64') {
+      const bb = bytes.slice(0, 9); if (!bb.length) return '';
+      let s = bb.map(bits8).join(''); const pad = (3 - bb.length % 3) % 3;
+      while (s.length % 6) s += '0';
+      const g = s.match(/.{6}/g);
+      let h = `<p><b>Paso 1:</b> escribo los bytes en binario, uno tras otro (8 bits cada uno):</p><p class="mono">${bb.map(x => `<span title="${x}">${bits8(x)}</span>`).join(' ')}</p>`;
+      h += `<p><b>Paso 2:</b> corto esa tira en pedazos de <b>6</b> bits (si al final falta, relleno con ceros):</p><p class="mono">${g.join(' ')}</p>`;
+      h += `<p><b>Paso 3:</b> cada pedazo de 6 bits es un número de 0 a 63, y lo busco en la tabla Base64 (0-25 = A-Z, 26-51 = a-z, 52-61 = 0-9, 62 = +, 63 = /):</p><table class="tgrid"><tr><th>6 bits</th>${g.map(x => `<td style="font-size:.8em">${x}</td>`).join('')}</tr><tr><th>número</th>${g.map(x => `<td>${parseInt(x, 2)}</td>`).join('')}</tr><tr><th>Base64</th>${g.map(x => `<td class="hl"><b>${B64[parseInt(x, 2)]}</b></td>`).join('')}</tr></table>`;
+      h += `<p><b>Paso 4:</b> ${pad ? `como los bytes no eran múltiplo de 3, agrego <b>${'='.repeat(pad)}</b> al final (un “=” por cada byte que faltó)` : 'los bytes eran múltiplo de 3: no hace falta “=”'} → <b class="ye">${bytesToB64(bb)}</b></p><p class="mut sm">¿Por qué de 6 en 6? Porque 2⁶ = 64 símbolos que se pueden escribir en cualquier teclado/correo. 3 bytes (24 bits) = 4 símbolos Base64. ${bytes.length > 9 ? '(Muestro los primeros 9 bytes.)' : ''}</p>`;
+      return h;
+    }
+    if (modo === 'num') {
+      const hx = bytesToHex(bytes); if (!hx) return '';
+      const big = BigInt('0x' + hx);
+      return `<p>En RSA de verdad no se cifra letra por letra: se convierte <b>toda la palabra en UN solo número</b> gigante.</p><p><b>Paso 1:</b> cada letra a su byte en hex: ${Array.from(bytes).map(x => `<b>${x.toString(16).padStart(2, '0')}</b>`).join(' ')}</p><p><b>Paso 2:</b> los pego en fila como si fueran las cifras de un solo número en base 16: <b class="mono">0x${hx}</b></p><p><b>Paso 3:</b> lo paso a decimal: <b class="ye">${big.toString()}</b></p><p class="mut sm">Es como escribir “HOLA” en un sistema donde cada “cifra” vale 256 veces más que la de su derecha: ${Array.from(bytes).map((x, i) => `${x}·256<sup>${bytes.length - 1 - i}</sup>`).join(' + ')}. En Python: <code>int.from_bytes(b"${esc(w)}", "big")</code> y al revés <code>n.to_bytes(${bytes.length}, "big")</code>.</p>`;
+    }
+    // transformación
+    let h = `<div class="ctl"><select class="tm"><option value="c">César: sumar k al lugar (mod 26)</option><option value="x">XOR: con un byte k en ASCII</option><option value="r">RSA: lugar^e mod n (e=53, n=143)</option></select> <span class="kk">k = <input type="number" class="k" value="${k}" style="width:5em"></span></div>`;
+    const chs = Array.from(w);
+    if (tmode === 'c') {
+      const rows = chs.map(c => { const p = pos(c); if (p < 0) return [c, '—', '(no es letra, se queda)', c]; const r = (p + k % 26 + 26) % 26; return [c, p, `(${p} + ${k}) mod 26 = ${r}`, AB[r]]; });
+      h += `<table class="tgrid"><tr><th>letra</th><th>lugar</th><th>cuenta</th><th>nueva letra</th></tr>${rows.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${r[1]}</td><td style="text-align:left">${r[2]}</td><td class="hl"><b>${esc(r[3])}</b></td></tr>`).join('')}</table><p>${esc(w.toUpperCase())} → <b class="ye">${rows.map(r => r[3]).join('')}</b>. Para volver: restar k (mod 26). El “mod 26” es para dar la vuelta: después de Z viene A.</p>`;
+    } else if (tmode === 'x') {
+      const kk = k & 255;
+      const rows = Array.from(bytes).map(b => [b, b ^ kk]);
+      h += `<table class="tgrid"><tr><th>letra</th><th>ASCII</th><th>bits</th><th>⊕ k=${kk}</th><th>resultado</th><th>número</th><th>letra nueva</th></tr>${rows.map(r => `<tr><td><b>${esc(vis([r[0]]))}</b></td><td>${r[0]}</td><td class="mono">${bits8(r[0])}</td><td class="mono">${bits8(kk)}</td><td class="mono hl">${bits8(r[1])}</td><td>${r[1]}</td><td class="hl"><b>${esc(vis([r[1]]))}</b></td></tr>`).join('')}</table><p>Resultado en hex: <b class="ye">${bytesToHex(rows.map(r => r[1]))}</b> (por eso los ejercicios dan el cifrado en hex: muchos resultados no son letras que se puedan escribir). ${kk === 32 ? '¡Con k = 32 solo se prende/apaga el foco del 32, que es justo la diferencia entre mayúscula y minúscula!' : 'Prueba k = 32.'}</p>`;
+    } else {
+      const rows = chs.map(c => { const p = pos(c); if (p < 0) return null; const C = Number(bpow(B(p), 53n, 143n)), back = Number(bpow(B(C), 77n, 143n)); return [c, p, C, back]; }).filter(Boolean);
+      h += `<table class="tgrid"><tr><th>letra</th><th>lugar M</th><th>cifrar C = M<sup>53</sup> mod 143</th><th>descifrar C<sup>77</sup> mod 143</th><th>letra</th></tr>${rows.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${r[1]}</td><td class="hl"><b>${r[2]}</b></td><td>${r[3]}</td><td><b>${AB[r[3]]}</b></td></tr>`).join('')}</table><p>Cifrado: <b class="ye">[${rows.map(r => r[2]).join(', ')}]</b>. Aquí el resultado son <b>números</b> (pueden pasar de 25), por eso en el examen el cifrado viene como lista de números. ${rows.some(r => r[1] < 2) ? 'Mira: la A (0) y la B (1) no cambian nunca, porque 0 y 1 elevados a cualquier cosa siguen igual.' : ''}</p>`;
+    }
+    return h;
+  }
+  function upd() {
+    const w = inp.value || ' ';
+    const chs = Array.from(w); if (sel >= chs.length) sel = 0;
+    chips.innerHTML = chs.map((c, i) => `<button class="b ${i === sel ? 'gr' : ''}" data-i="${i}" style="min-width:2.4em;font-size:1.2em">${esc(c === ' ' ? '␣' : c)}</button>`).join('');
+    $$('button', chips).forEach(b => b.onclick = () => { sel = +b.dataset.i; upd(); });
+    det.innerHTML = detalle(chs[sel]);
+    vista.innerHTML = vistaHTML(w);
+    const tm = $('.tm', vista);
+    if (tm) {
+      tm.value = tmode; $('.kk', vista).style.display = tmode === 'r' ? 'none' : '';
+      tm.onchange = () => { tmode = tm.value; k = tmode === 'x' ? 32 : 3; upd(); };
+      $('.k', vista).onchange = e => { k = parseInt(e.target.value, 10) || 0; upd(); };
+    }
+  }
+  $$('[data-v]', el).forEach(b => b.onclick = () => { modo = b.dataset.v; $$('[data-v]', el).forEach(x => x.classList.toggle('sel', x === b)); upd(); });
+  inp.oninput = upd; upd();
 };
 
 // ---------- XOR de bits
